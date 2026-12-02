@@ -2,6 +2,7 @@ import { headers } from 'next/headers';
 import 'flag-icons/css/flag-icons.min.css';
 import './globals.css';
 import BackToTop from './back-to-top';
+import Consent from './consent';
 import { LangProvider } from './i18n';
 import { LOCALES, langPath } from './locales';
 
@@ -129,14 +130,16 @@ export default function RootLayout({ children }) {
         <link rel="license" href="https://opensource.org/licenses/MIT" />
         <script type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-        <LangProvider initialLang={lang}>{children}<BackToTop /></LangProvider>
+        <LangProvider initialLang={lang}>{children}<BackToTop /><Consent /></LangProvider>
         {/* Footer fuori da LangProvider di proposito: contiene solo nomi propri e
             percorsi di file, quindi non ha nulla da tradurre e resta un Server Component. */}
         <footer className="site-foot">
           <p>Beacon · <a href="https://github.com/LRimes90/beacon-geo">GitHub</a> · MIT ·{' '}
             <a href="https://lucarimediotti.com/">Luca Rimediotti</a></p>
           <p><a href="/llms.txt">llms.txt</a> · <a href="/skill.md">skill.md</a> ·{' '}
-            <a href="/sitemap.xml">sitemap.xml</a> · <a href="/robots.txt">robots.txt</a></p>
+            <a href="/sitemap.xml">sitemap.xml</a> · <a href="/robots.txt">robots.txt</a> ·{' '}
+            {/* Riapre il banner del consenso: il listener è in consent.jsx. */}
+            <button type="button" data-consent-open>Cookie</button></p>
         </footer>
       </body>
     </html>

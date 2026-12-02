@@ -278,4 +278,10 @@ export const de = {
   "zoom al 200% senza perdere contenuti": "Zoom auf 200 % ohne Inhalt zu verlieren",
   "testi alternativi che descrivono davvero l'immagine": "alternative Texte, die das Bild tatsächlich beschreiben",
   "dati reali utenti:": "echte Nutzerdaten:",
+  // ---- banner consenso GA4 ----
+  "Usiamo Google Analytics per capire come viene usato Beacon. Parte solo se accetti.": "Wir nutzen Google Analytics, um zu verstehen, wie Beacon genutzt wird. Es startet nur, wenn du zustimmst.",
+  "Accetta": "Akzeptieren",
+  "Rifiuta": "Ablehnen",
+  "Cookie policy": "Cookie-Richtlinie",
+  "Consenso ai cookie": "Cookie-Einwilligung",
 };
