@@ -25,6 +25,25 @@ const META = {
   pt: ['Beacon — as IA leem o teu site?',
     'Verificador gratuito de AI-readiness / GEO: descobre o que os crawlers de IA encontram e como melhorar.'],
 };
+// Title e description propri di una rotta. Senza, ogni pagina di una lingua ha lo
+// stesso title della home e Google la tratta come quasi duplicata (GSC 02.12.2026:
+// «Rilevata, ma attualmente non indicizzata»). Le rotte assenti usano META.
+const META_PATH = {
+  '/aiact': {
+    it: ['Il tuo sito è pronto per l’AI Act? Verifica gratuita · Beacon',
+      'Obblighi dell’AI Act per aziende e PMI: chatbot, contenuti generati, scadenze dal 2 agosto 2026. Dieci domande e una scansione del sito, gratis.'],
+    en: ['Is your website ready for the AI Act? Free check · Beacon',
+      'AI Act obligations for companies and SMEs: chatbots, generated content, deadlines from 2 August 2026. Ten questions and a site scan, free.'],
+    de: ['Ist deine Website bereit für den AI Act? Kostenloser Check · Beacon',
+      'Pflichten aus dem AI Act für Unternehmen und KMU: Chatbots, generierte Inhalte, Fristen ab 2. August 2026. Zehn Fragen und ein Website-Scan, kostenlos.'],
+    fr: ['Ton site est-il prêt pour l’AI Act ? Vérification gratuite · Beacon',
+      'Obligations de l’AI Act pour les entreprises et PME : chatbots, contenus générés, échéances dès le 2 août 2026. Dix questions et un scan du site, gratuit.'],
+    es: ['¿Tu sitio está listo para la Ley de IA? Verificación gratuita · Beacon',
+      'Obligaciones de la Ley de IA para empresas y pymes: chatbots, contenido generado, plazos desde el 2 de agosto de 2026. Diez preguntas y un escaneo del sitio, gratis.'],
+    pt: ['O teu site está pronto para o AI Act? Verificação gratuita · Beacon',
+      'Obrigações do AI Act para empresas e PME: chatbots, conteúdos gerados, prazos a partir de 2 de agosto de 2026. Dez perguntas e uma análise do site, grátis.'],
+  },
+};
 const OG_LOCALE = { it: 'it_IT', en: 'en_GB', de: 'de_DE', fr: 'fr_FR', es: 'es_ES', pt: 'pt_PT' };
 
 // Lingua e percorso arrivano da middleware.js. Fallback all'italiano: in `next dev`
@@ -39,7 +58,7 @@ function ctx() {
 // Senza, `alternates.canonical: '/'` non produce nessun tag.
 export async function generateMetadata() {
   const { lang, path } = ctx();
-  const [title, description] = META[lang];
+  const [title, description] = META_PATH[path]?.[lang] || META[lang];
   // hreflang reciproco: ogni variante elenca tutte le altre, x-default sull'italiano.
   const languages = Object.fromEntries(LOCALES.map((l) => [l, langPath(l, path)]));
   languages['x-default'] = langPath('it', path);
