@@ -19,6 +19,28 @@ const SEV_COLOR = { blocking: 'var(--crit)', due: 'var(--warn)', conditional: 'v
 // La chiave i18n del web È la stringa italiana: i livelli d'ambito vanno tradotti in parole, non in id.
 const SCOPE_WORD = { in: 'dentro', likely: 'probabilmente dentro', unlikely: 'probabilmente fuori', out: 'fuori' };
 
+// Spiegazione prima del modulo: è il testo che Google e i motori generativi leggono
+// nell'HTML servito. I titoli sono domande cercate davvero (suggerimenti Google,
+// 03.12.2026). Date e articoli devono restare allineati a DATES in src/aiactAssess.js.
+const INTRO = [
+  { h: 'Cosa devono fare le aziende con l’AI Act?', p: [
+    'Se il tuo sito usa l’intelligenza artificiale per parlare con le persone o per produrre contenuti, dal 2 agosto 2026 l’AI Act chiede trasparenza: chi visita deve sapere che parla con una macchina e riconoscere i contenuti generati.',
+    'Chi deve fare cosa dipende dal ruolo. Il fornitore sviluppa un sistema di IA o lo immette sul mercato con il proprio nome. Il deployer lo usa sotto la propria autorità per lavoro, come l’azienda che mette un chatbot sul suo sito. L’uso personale non professionale è escluso.',
+  ] },
+  { h: 'Quali obblighi valgono già, e da quando?', p: [
+    'Il Regolamento (UE) 2024/1689 si applica a scaglioni. Dal 2 febbraio 2025 valgono il divieto delle pratiche dell’art. 5 e l’alfabetizzazione in materia di IA del personale (art. 4). Dal 2 agosto 2025 si aggiungono gli obblighi sui modelli di IA per finalità generali.',
+    'Dal 2 agosto 2026 tocca alla trasparenza. Un chatbot deve far capire che è una macchina (art. 50 §1). Chi fornisce il sistema marca i contenuti generati in modo leggibile da una macchina (§2). Chi lo usa dichiara i deep fake e i testi generati pubblicati per informare il pubblico, salvo revisione umana con responsabilità editoriale (§4).',
+    'Violare questi obblighi costa fino a 15 milioni di euro o al 3% del fatturato mondiale annuo, se più alto; per le PMI vale l’importo più basso (art. 99). L’alto rischio, come la selezione del personale o il credito, slitta col pacchetto Digital Omnibus al 2 dicembre 2027 (2 agosto 2028 per i prodotti).',
+  ] },
+  { h: 'E se l’azienda è in Svizzera?', p: [
+    'In Svizzera non c’è una legge sull’IA: il Consiglio federale ha scelto di regolare per settori. L’AI Act si applica però anche a chi sta fuori dall’UE quando il risultato del sistema è usato nell’Unione (art. 2 §1 lett. c). Un chatbot che risponde a clienti in Italia o in Germania è il caso da verificare.',
+  ] },
+  { h: 'Come funziona questa verifica?', p: [
+    'Rispondi a dieci domande su mercato, ruolo, chatbot, contenuti generati, deep fake, usi ad alto rischio e pratiche vietate. Se aggiungi l’indirizzo del sito, Beacon cerca in pagina chatbot, marcatori di provenienza e segnali di mercato UE.',
+    'Il risultato dice se sei dentro o fuori dal perimetro, elenca gli obblighi in vigore con le scadenze e indica cosa verificare. È gratuito e non è un parere legale: serve a capire da dove partire.',
+  ] },
+];
+
 export default function AiAct() {
   const { t, lang } = useLang();
   const [url, setUrl] = useState('');
@@ -68,11 +90,23 @@ export default function AiAct() {
         <header className="hero">
           <a className="back-home" href="https://lucarimediotti.com">&larr; {t('Torna a lucarimediotti.com')}</a>
           <div className="kicker">{t('AI Act · Reg. (UE) 2024/1689 · applicabile dal 2 agosto 2026')}</div>
-          <h1><Rich s="L’AI Act *ti riguarda*?" /></h1>
+          <h1><Rich s="Il tuo sito è *pronto per l’AI Act*?" /></h1>
           <p className="lede">{t('Dieci domande più una scansione della pagina: definisce il perimetro, elenca gli obblighi già in vigore e le scadenze. Vale anche dalla Svizzera — l’art. 2 §1 lett. c prende chi è fuori dall’UE quando il risultato del sistema è usato nell’Unione.')}</p>
+          {/* Il testo qui sotto sposta il modulo di due schermate su mobile: chi vuole
+              solo lo strumento ci arriva con un tocco. */}
+          <p className="opt"><a href="#verifica">{t('Vai alla verifica ↓')}</a></p>
         </header>
 
-        <form onSubmit={run}>
+        <section className="explain">
+          {INTRO.map((b) => (
+            <div key={b.h}>
+              <h2>{t(b.h)}</h2>
+              {b.p.map((s) => <p key={s}>{t(s)}</p>)}
+            </div>
+          ))}
+        </section>
+
+        <form id="verifica" onSubmit={run}>
           <input type="text" placeholder={t('iltuosito.ch (facoltativo)')} value={url} onChange={(e) => setUrl(e.target.value)} aria-label={t('Indirizzo del sito da analizzare (facoltativo)')} />
           <button type="submit" className="go" disabled={loading || !ready}>{loading ? t('Valuto…') : t('Valuta →')}</button>
         </form>

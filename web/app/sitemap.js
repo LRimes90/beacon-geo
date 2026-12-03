@@ -1,8 +1,13 @@
 // app/sitemap.js — Next 14 serve questo su /sitemap.xml.
 // Le rotte sono le stesse di nav.jsx (TOOLS): aggiungere un tool = una riga in ROUTES.
-// Da quando middleware.js dà un URL a ogni lingua, ogni rotta esiste in 6 varianti:
-// 5 × 6 = 30 URL, ciascuno con il blocco hreflang completo (alternates.languages).
-import { LOCALES, langPath } from './locales';
+// Da quando middleware.js dà un URL a ogni lingua, ogni rotta esiste in 6 varianti.
+// In sitemap però vanno solo italiano e inglese: 5 × 2 = 10 URL. Con 30 URL Google
+// ne teneva fuori 27 («Rilevata, ma attualmente non indicizzata», GSC 02.12.2026):
+// meglio concentrare la scansione sulle due lingue col pubblico reale. Le altre 4
+// restano raggiungibili dall'hreflang completo nell'<head> di ogni pagina (layout.jsx).
+import { langPath } from './locales';
+
+const SITEMAP_LOCALES = ['it', 'en'];
 
 const BASE = 'https://beacon.lucarimediotti.com';
 
@@ -19,10 +24,10 @@ export default function sitemap() {
   return ROUTES.flatMap(({ path, priority }) => {
     // Stesso set di alternate per tutte le varianti della rotta: è la reciprocità
     // che Google richiede (ogni variante deve elencare anche sé stessa).
-    const languages = Object.fromEntries(LOCALES.map((l) => [l, BASE + langPath(l, path)]));
+    const languages = Object.fromEntries(SITEMAP_LOCALES.map((l) => [l, BASE + langPath(l, path)]));
     languages['x-default'] = BASE + langPath('it', path);
 
-    return LOCALES.map((lang) => ({
+    return SITEMAP_LOCALES.map((lang) => ({
       url: BASE + langPath(lang, path),
       lastModified: now,
       changeFrequency: 'monthly',

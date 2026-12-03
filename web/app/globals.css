@@ -189,6 +189,16 @@ button.go:disabled{opacity:.45; cursor:not-allowed; box-shadow:none}
 .features{margin-top:78px}
 .features .kicker{margin-bottom:6px}
 .fintro{color:var(--muted);font-size:14.5px;margin:0 0 26px;max-width:58ch}
+
+/* ---------- SPIEGAZIONE PRIMA DEL MODULO (AI Act) ---------- */
+/* Due colonne da tablet in su: 400 parole in colonna unica spingono il modulo
+   tre schermate più in basso. */
+.explain{display:grid;gap:8px 44px;margin:26px 0 38px;align-items:start}
+@media(min-width:860px){.explain{grid-template-columns:1fr 1fr}}
+.explain h2{font:700 19px/1.25 var(--serif);margin:14px 0 8px;color:var(--ink)}
+.explain p{color:var(--muted);font-size:15px;line-height:1.62;margin:0 0 10px;max-width:62ch}
+/* La .topbar è sticky: senza margine l'ancora #verifica finisce sotto la barra. */
+#verifica{scroll-margin-top:96px}
 .speclist{border-top:1px solid var(--card-line)}
 .specrow{display:grid;grid-template-columns:1fr;gap:8px;padding:24px 8px;border-bottom:1px solid var(--card-line);transition:background .22s}
 @media(min-width:760px){.specrow{grid-template-columns:300px 1fr;gap:40px;align-items:center}}
