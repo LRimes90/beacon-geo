@@ -8,22 +8,22 @@ import { LOCALES, langPath } from './locales';
 
 const SITE = 'https://beacon.lucarimediotti.com';
 const TITLE = 'Beacon — le AI leggono il tuo sito?';
-const DESC = 'Checker gratuito di AI-readiness / GEO: scopri cosa trovano i crawler AI e come migliorare.';
+const DESC = 'Controlla robots.txt, llms.txt e dati JSON-LD con un fetch dal vivo di 5 crawler AI. Checker gratuito di AI-readiness e GEO per il tuo sito.';
 
 // Titolo e descrizione per lingua: sono gli unici due testi che devono esistere
 // lato server (i dizionari di `translations/` vivono nei client component).
 const META = {
   it: [TITLE, DESC],
   en: ['Beacon — do AIs read your site?',
-    'Free AI-readiness / GEO checker: see what AI crawlers find on your site and how to improve it.'],
+    'Check robots.txt, llms.txt and JSON-LD data with a live fetch from 5 AI crawlers. Free AI-readiness and GEO checker for your site.'],
   de: ['Beacon — lesen KI-Systeme deine Website?',
-    'Kostenloser AI-Readiness-/GEO-Check: sieh, was KI-Crawler finden, und wie du es verbesserst.'],
+    'Prüfe robots.txt, llms.txt und JSON-LD-Daten mit einem Live-Fetch von 5 KI-Crawlern. Kostenloser AI-Readiness- und GEO-Check.'],
   fr: ['Beacon — les IA lisent-elles votre site ?',
-    'Test gratuit de lisibilité IA / GEO : découvrez ce que trouvent les crawlers IA et comment progresser.'],
+    'Vérifiez robots.txt, llms.txt et JSON-LD avec un fetch de 5 crawlers IA. Test gratuit de lisibilité IA et GEO pour votre site.'],
   es: ['Beacon — ¿las IA leen tu sitio?',
-    'Comprobador gratuito de AI-readiness / GEO: descubre qué encuentran los rastreadores de IA y cómo mejorar.'],
+    'Revisa robots.txt, llms.txt y JSON-LD con un fetch en vivo de 5 rastreadores de IA. Comprobador gratuito de AI-readiness y GEO.'],
   pt: ['Beacon — as IA leem o teu site?',
-    'Verificador gratuito de AI-readiness / GEO: descobre o que os crawlers de IA encontram e como melhorar.'],
+    'Verifica robots.txt, llms.txt e dados JSON-LD com um fetch de 5 crawlers de IA. Verificador gratuito de AI-readiness e GEO.'],
 };
 // Title e description propri di una rotta. Senza, ogni pagina di una lingua ha lo
 // stesso title della home e Google la tratta come quasi duplicata (GSC 02.12.2026:
@@ -129,7 +129,9 @@ export async function generateMetadata() {
 // SoftwareApplication descrive il prodotto: è il nodo che i motori generativi
 // citano quando qualcuno chiede «uno strumento per…».
 const softwareApplication = {
-  '@type': 'SoftwareApplication',
+  // WebApplication (sottotipo di SoftwareApplication): browserRequirements esiste solo
+  // su questo tipo, su SoftwareApplication è un errore di convalida schema.org.
+  '@type': 'WebApplication',
   name: 'Beacon',
   description:
     'Suite di audit web gratuita e self-hosted: AI-readiness (GEO), accessibilità WCAG 2.2, ' +
@@ -143,7 +145,8 @@ const softwareApplication = {
   // non può escludere un paywall. price '0' lo dichiara in modo esplicito.
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
   license: 'https://opensource.org/licenses/MIT',
-  codeRepository: 'https://github.com/LRimes90/beacon-geo',
+  // codeRepository vale solo su SoftwareSourceCode: il repo si dichiara come sorgente.
+  isBasedOn: { '@type': 'SoftwareSourceCode', codeRepository: 'https://github.com/LRimes90/beacon-geo' },
   inLanguage: ['it', 'en', 'fr', 'de', 'es', 'pt'],
   // Solo i 4 audit che il tool esegue davvero. Il monitoraggio delle citazioni AI
   // reali è fuori scope per scelta: dichiararlo qui sarebbe una promessa falsa.
