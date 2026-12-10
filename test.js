@@ -1639,6 +1639,23 @@ ok(jsonLdCount('<script>var s="<script type=\'application/ld+json\'>{}"</script>
   } finally { globalThis.fetch = realFetch; }
 }
 
+// commonCrawl: CDX in 5xx = una sola richiesta, niente retry (2026-12-10: 504 dopo ~10s, audit a 27-37s).
+// 127.0.0.1 ferma robots e probe al guard SSRF; resta solo la fetch verso Common Crawl.
+{
+  const realFetch = globalThis.fetch;
+  let cdx = 0;
+  globalThis.fetch = async (u) => {
+    if (String(u).includes('collinfo.json')) return new Response('', { status: 503 });
+    if (String(u).includes('index.commoncrawl.org/')) { cdx++; return new Response('', { status: 504 }); }
+    throw new Error('rete spenta nel test');
+  };
+  try {
+    const r = await auditHtmlSnapshot('http://127.0.0.1/pagina/', '<!doctype html><html lang="it"><head><title>T</title></head><body><h1>T</h1></body></html>');
+    ok(cdx === 1, `commonCrawl: 504 dal CDX = una richiesta, nessun retry (${cdx})`);
+    ok(r.fetchedOk === true, 'commonCrawl: con il CDX giù lo snapshot resta valido');
+  } finally { globalThis.fetch = realFetch; }
+}
+
 // anti-DNS-rebinding: lookup dentro la connessione + pinnedFetch (offline, resolver finto)
 {
   const cbLookup = (look, host, opts) => new Promise((res) => look(host, opts, (e, a, f) => res({ e, a, f })));
