@@ -69,7 +69,7 @@ export default function Consent() {
     <div className="consent" role="region" aria-label={t('Consenso ai cookie')}>
       <p>
         {t('Usiamo Google Analytics per capire come viene usato Beacon. Parte solo se accetti.')}{' '}
-        <a href="https://lucarimediotti.com/cookie-policy-ue/">{t('Cookie policy')}</a>
+        <a href="https://lucarimediotti.com/cookie-policy/">{t('Cookie policy')}</a>
       </p>
       {/* Stesso peso visivo per le due scelte: rifiutare deve essere facile quanto accettare. */}
       <div className="consent-btns">
