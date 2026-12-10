@@ -209,7 +209,7 @@ export default function Home() {
           <span>© 2026 Beacon · open source</span>
           <span className="flegal">
             {/* Pagine legali del dominio principale (Beacon vive sul sottodominio) */}
-            <a href="https://lucarimediotti.com/privacy-policy/">Privacy</a> · <a href="https://lucarimediotti.com/cookie-policy-ue/">Cookie</a> · <a href="https://lucarimediotti.com/termini-e-condizioni/">{t('Termini')}</a>
+            <a href="https://lucarimediotti.com/privacy-policy/">Privacy</a> · <a href="https://lucarimediotti.com/cookie-policy/">Cookie</a> · <a href="https://lucarimediotti.com/termini-e-condizioni/">{t('Termini')}</a>
           </span>
           <span>{t('Un progetto di Luca Rimediotti')}</span>
         </div>
