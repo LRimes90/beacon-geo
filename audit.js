@@ -263,6 +263,8 @@ async function commonCrawl(host) {
   // sulle successive. Con il timeout a 6s ogni run "pulita" ricadeva su null e il
   // punteggio offsite restava bloccato a 60 anche per host effettivamente indicizzati.
   // 15s + un secondo tentativo: se scade anche quello, l'indice è davvero giù.
+  // Sui 5xx niente secondo tentativo: il 2026-12-10 il CDX rispondeva 504 dopo ~10s e il
+  // retry portava /api/audit a 27-37s per arrivare comunque a null.
   const index = await latestCcIndex();
   const url = `https://index.commoncrawl.org/${index}-index?url=${encodeURIComponent(host)}%2F*&output=json&limit=1`;
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -272,6 +274,7 @@ async function commonCrawl(host) {
       const res = await fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(t));
       // 404 = nessuna cattura per quell'host: risposta valida, non indisponibilità.
       if (res.status === 404) return false;
+      if (res.status >= 500) return null;
       if (!res.ok) continue;
       const txt = await res.text();
       return txt.trim().length > 0;
