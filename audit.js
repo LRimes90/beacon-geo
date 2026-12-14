@@ -266,8 +266,9 @@ async function ccFetch(path, ms) {
 async function latestCcIndex() {
   if (ccIndexCache) return ccIndexCache;
   try {
-    // ccFetch libera il timer nel finally: se la fetch lancia, non tiene vivo il processo per 6 s
-    const res = await ccFetch('/collinfo.json', 6000);
+    // ccFetch libera il timer nel finally: se la fetch lancia, non tiene vivo il processo per 3 s.
+    // 3 s: collinfo.json risponde in 0,1-0,4 s (misura 2026-12-14); se manca si usa CC_FALLBACK_INDEX.
+    const res = await ccFetch('/collinfo.json', 3000);
     if (!res.ok) return CC_FALLBACK_INDEX;
     const list = await res.json();
     // collinfo.json è ordinato dal più recente; "id" è già nella forma CC-MAIN-YYYY-WW.
@@ -280,21 +281,23 @@ async function commonCrawl(host) {
   // Il CDX di Common Crawl è lento a freddo: misurati 9s alla prima query e 1,8s
   // sulle successive. Con il timeout a 6s ogni run "pulita" ricadeva su null e il
   // punteggio offsite restava bloccato a 60 anche per host effettivamente indicizzati.
-  // 15s + un secondo tentativo: se scade anche quello, l'indice è davvero giù.
   // Sui 5xx niente secondo tentativo: il 2026-12-10 il CDX rispondeva 504 dopo ~10s e il
   // retry portava /api/audit a 27-37s per arrivare comunque a null.
+  // 11s e un solo tentativo (misura 2026-12-14, 20 host): le risposte valide arrivano in
+  // 4,5-10,6s, oltre ~10,1s il gateway di Common Crawl risponde già 504. Sotto gli 11s si
+  // perdono misure vere; oltre, si aspetta e basta.
   const index = await latestCcIndex();
   const path = `/${index}-index?url=${encodeURIComponent(host)}%2F*&output=json&limit=1`;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const res = await ccFetch(path, 15000);
+      const res = await ccFetch(path, 11000);
       // 404 = nessuna cattura per quell'host: risposta valida, non indisponibilità.
       if (res.status === 404) return false;
       if (res.status >= 500) return null;
       if (!res.ok) continue;
       const txt = await res.text();
       return txt.trim().length > 0;
-    } catch { /* timeout o errore rete: riprova una volta */ }
+    } catch { return null; } // timeout o errore rete: un secondo giro raddoppierebbe l'attesa
   }
   return null;
 }

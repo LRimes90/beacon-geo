@@ -1656,6 +1656,22 @@ ok(jsonLdCount('<script>var s="<script type=\'application/ld+json\'>{}"</script>
   } finally { globalThis.fetch = realFetch; }
 }
 
+// commonCrawl: timeout sul CDX = una sola richiesta (2026-12-14: un secondo giro portava l'audit oltre i 20 s).
+{
+  const realFetch = globalThis.fetch;
+  let cdx = 0;
+  globalThis.fetch = async (u) => {
+    if (String(u).includes('collinfo.json')) return new Response('', { status: 503 });
+    if (String(u).includes('index.commoncrawl.org/')) { cdx++; throw new DOMException('This operation was aborted', 'AbortError'); }
+    throw new Error('rete spenta nel test');
+  };
+  try {
+    const r = await auditHtmlSnapshot('http://127.0.0.1/pagina/', '<!doctype html><html lang="it"><head><title>T</title></head><body><h1>T</h1></body></html>');
+    ok(cdx === 1, `commonCrawl: timeout sul CDX = una richiesta, nessun secondo giro (${cdx})`);
+    ok(r.categories.offsite.unmeasured === true, 'commonCrawl: dopo il timeout l\'offsite resta «non misurato»');
+  } finally { globalThis.fetch = realFetch; }
+}
+
 // commonCrawl: connessione rifiutata verso index.commoncrawl.org (server di produzione, dic. 2026)
 // = stessa richiesta dal Worker cc-index-proxy; un errore di rete diverso non cambia strada.
 {
