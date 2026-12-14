@@ -12,9 +12,16 @@ export default {
     if (req.method !== 'GET' || !allow.includes(ip) || !PATH_OK.test(pathname)) {
       return new Response('forbidden', { status: 403 });
     }
-    const res = await fetch('https://index.commoncrawl.org' + pathname + search, {
-      headers: { 'User-Agent': 'beacon-geo cc-index-proxy (+https://beacon.lucarimediotti.com/)' },
-    });
+    // 521 = Common Crawl ha rifiutato la connessione dall'IP di uscita di Cloudflare: arriva in
+    // ~0,2 s e un altro tentativo esce spesso da un IP accettato (misurato il 14/12: 4 su 8 al primo
+    // colpo). Gli altri 5xx (504 dopo ~10 s) passano così come sono.
+    let res;
+    for (let i = 0; i < 3; i++) {
+      res = await fetch('https://index.commoncrawl.org' + pathname + search, {
+        headers: { 'User-Agent': 'beacon-geo cc-index-proxy (+https://beacon.lucarimediotti.com/)' },
+      });
+      if (res.status !== 521) break;
+    }
     return new Response(res.body, {
       status: res.status,
       headers: { 'Content-Type': res.headers.get('Content-Type') || 'text/plain; charset=utf-8' },
