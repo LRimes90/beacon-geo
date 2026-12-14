@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useLang } from './i18n';
+import { langPath } from './locales';
 
 // GA4 di Beacon (proprietà 566715952, stream «beacon web»).
 // Consenso «basic»: gtag.js si carica SOLO dopo «Accetta». Prima della scelta,
@@ -38,7 +39,7 @@ function loadGa() {
 }
 
 export default function Consent() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -69,7 +70,8 @@ export default function Consent() {
     <div className="consent" role="region" aria-label={t('Consenso ai cookie')}>
       <p>
         {t('Usiamo Google Analytics per capire come viene usato Beacon. Parte solo se accetti.')}{' '}
-        <a href="https://lucarimediotti.com/cookie-policy/">{t('Cookie policy')}</a>
+        {/* Pagina propria: la policy di lucarimediotti.com (Complianz, solo italiano) non nomina Beacon. */}
+        <a href={langPath(lang, '/cookie')}>{t('Cookie policy')}</a>
       </p>
       {/* Stesso peso visivo per le due scelte: rifiutare deve essere facile quanto accettare. */}
       <div className="consent-btns">
