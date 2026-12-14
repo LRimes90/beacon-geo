@@ -1591,10 +1591,25 @@ ok(jsonLdCount('<script>var s="<script type=\'application/ld+json\'>{}"</script>
   ok(layout.includes("href={langPath(lang, '/cookie')}") && /COOKIE_LABEL = \{[^}]*pt:/.test(layout), 'cookie: link nel footer con etichetta per lingua');
   // Ogni footer, anche quello proprio della home, deve puntare a /cookie: nessun file di web/app
   // può linkare ancora la policy Complianz (sfuggito al primo rilascio, 2026-12-14).
-  const residui = fs.readdirSync('./web/app', { recursive: true })
-    .filter((f) => /\.(jsx?|mjs)$/.test(f))
+  // Unica eccezione: la pagina /cookie stessa, che al punto 1 rimanda alla policy del sito
+  // principale per ciò che non è Beacon (come fa Complianz con i servizi di terzi).
+  const files = fs.readdirSync('./web/app', { recursive: true }).filter((f) => /\.(jsx?|mjs)$/.test(f));
+  const residui = files
+    .filter((f) => !/^cookie[\\/]page\.jsx$/.test(f))
     .filter((f) => fs.readFileSync('./web/app/' + f, 'utf8').includes('lucarimediotti.com/cookie-policy'));
   ok(residui.length === 0, 'cookie: nessun link residuo alla cookie policy di lucarimediotti.com (' + residui.join(', ') + ')');
+  // /cookie ricalca i 10 punti della policy Complianz di lucarimediotti.com (richiesta di Luca).
+  const pagina = fs.readFileSync('./web/app/cookie/page.jsx', 'utf8');
+  const punti = [...pagina.matchAll(/<h2>\{t\('(\d+)\. /g)].map((m) => +m[1]);
+  ok(punti.join() === '1,2,3,4,5,6,7,8,9,10', 'cookie: la policy ha i 10 punti in ordine (' + punti.join() + ')');
+  // Il repo è pubblico: l'email del titolare si compone nel browser, mai in chiaro nei sorgenti.
+  const inChiaro = files.filter((f) => /rimediotti\.luca@/.test(fs.readFileSync('./web/app/' + f, 'utf8')));
+  ok(inChiaro.length === 0, 'cookie: email del titolare non in chiaro nei sorgenti (' + inChiaro.join(', ') + ')');
+  // Il punto 7 cita i bottoni del banner: ogni traduzione deve usare le stesse parole dei bottoni.
+  const p7 = 'Alla prima visita Beacon mostra un banner che spiega i cookie statistici. Se clicchi «Accetta», ci dai il permesso di usare Google Analytics come descritto in questa cookie policy; se clicchi «Rifiuta», Google Analytics non viene caricato.';
+  for (const [k, d] of Object.entries({ en, de: UI_DE, fr: UI_FR, es: UI_ES, pt: UI_PT })) {
+    ok(d[p7] && d[p7].includes(d['Accetta']) && d[p7].includes(d['Rifiuta']), 'cookie: ' + k + ' punto 7 usa le parole dei bottoni (' + d['Accetta'] + '/' + d['Rifiuta'] + ')');
+  }
 }
 
 // report/riga: la riga sotto ogni categoria GEO deve spiegare il voto, anche quando a
