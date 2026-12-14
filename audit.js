@@ -42,6 +42,10 @@ export async function audit(rawUrl, { renderJs = false, lang = 'it' } = {}) {
   const origin = new URL(url).origin;
   const host = new URL(url).host;
 
+  // Common Crawl parte subito: il CDX impiega 4,5-10,6 s (misura 2026-12-14) e così si
+  // sovrappone alla scansione invece di sommarsi. commonCrawl non lancia mai eccezioni.
+  const ccP = commonCrawl(host);
+
   // 1) pagina servita (browser UA) + robots.txt in parallelo
   const [page, robotsRes] = await Promise.all([
     fetchText(url),
@@ -83,7 +87,7 @@ export async function audit(rawUrl, { renderJs = false, lang = 'it' } = {}) {
 
   // 5) Common Crawl best-effort (mai bloccante) + rendering JS opzionale (on-demand)
   const [inCommonCrawl, render] = await Promise.all([
-    commonCrawl(host),
+    ccP,
     renderJs ? renderHtml(url, { ua: BROWSER_UA }) : Promise.resolve({ ok: false, reason: 'disattivato (usa --js)' }),
   ]);
   const renderedHtml = render.ok ? render.html : null;
