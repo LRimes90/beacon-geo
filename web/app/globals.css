@@ -209,12 +209,34 @@ button.go:disabled{opacity:.45; cursor:not-allowed; box-shadow:none}
 /* /cookie: testo legale a una colonna, stessa voce tipografica di .explain */
 .policy{max-width:68ch;margin:26px 0 38px}
 .policy h2{font:700 19px/1.25 var(--serif);margin:30px 0 8px;color:var(--ink)}
-.policy p,.ck li{color:var(--muted);font-size:15px;line-height:1.62;margin:0 0 10px}
-.policy a{color:var(--accent)}
-.ck{list-style:none;padding:0;margin:0 0 14px}
-.ck li{padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}
-.ck code{font:600 13px var(--mono);color:var(--beam);margin-right:8px}
-.ck-meta{display:block;font:500 12px var(--mono);color:var(--faint);margin:2px 0 4px}
+.policy h3{font:700 16px/1.3 var(--serif);margin:22px 0 6px;color:var(--ink)}
+.policy h4{font:600 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin:14px 0 6px}
+.policy p,.ck-rights li{color:var(--muted);font-size:15px;line-height:1.62;margin:0 0 10px}
+.policy a{color:var(--accent);overflow-wrap:anywhere}
+.ck-rights{padding-left:20px;margin:0 0 12px}
+/* Punto 6: una scheda per servizio, come i blocchi di Complianz */
+.ck-svc{background:var(--card);border:1px solid var(--card-line);border-radius:12px;padding:4px 16px 8px;margin:0 0 14px}
+.ck-svc h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.ck-tag{font:600 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);
+  border:1px solid var(--card-line);border-radius:999px;padding:5px 9px}
+.ck-none{font-style:italic}
+/* Tabella Nome/Scadenza/Funzione: mobile-first a righe impilate, etichetta da data-label */
+.ck-table{width:100%;border-collapse:collapse;margin:4px 0 12px;font-size:14px;line-height:1.55;color:var(--muted)}
+.ck-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ck-table tr{display:block;padding:10px 0;border-top:1px solid var(--card-line)}
+.ck-table td{display:block;padding:2px 0}
+.ck-table td+td::before{content:attr(data-label) ': ';font:600 11px var(--mono);letter-spacing:.06em;color:var(--faint)}
+.ck-table code{font:600 13px var(--mono);color:var(--beam);overflow-wrap:anywhere}
+.ck-meta{display:block;font:500 12px var(--mono);color:var(--faint);margin:2px 0 2px}
+@media(min-width:600px){
+  .ck-table thead{position:static;width:auto;height:auto;overflow:visible;clip:auto;display:table-header-group}
+  .ck-table tr{display:table-row;padding:0;border:0}
+  .ck-table th{font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);text-align:left;padding:8px 12px 8px 0}
+  .ck-table td{display:table-cell;padding:10px 12px 10px 0;border-top:1px solid var(--card-line);vertical-align:top}
+  .ck-table td+td::before{content:none}
+  .ck-table td:nth-child(2){white-space:nowrap}
+}
+.ck-contact{font-style:normal;color:var(--muted);font-size:15px;line-height:1.7}
 /* La .topbar è sticky: senza margine l'ancora #verifica finisce sotto la barra. */
 #verifica{scroll-margin-top:96px}
 .speclist{border-top:1px solid var(--card-line)}
