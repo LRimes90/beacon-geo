@@ -206,6 +206,15 @@ button.go:disabled{opacity:.45; cursor:not-allowed; box-shadow:none}
 @media(min-width:860px){.explain{grid-template-columns:1fr 1fr}}
 .explain h2{font:700 19px/1.25 var(--serif);margin:14px 0 8px;color:var(--ink)}
 .explain p{color:var(--muted);font-size:15px;line-height:1.62;margin:0 0 10px;max-width:62ch}
+/* /cookie: testo legale a una colonna, stessa voce tipografica di .explain */
+.policy{max-width:68ch;margin:26px 0 38px}
+.policy h2{font:700 19px/1.25 var(--serif);margin:30px 0 8px;color:var(--ink)}
+.policy p,.ck li{color:var(--muted);font-size:15px;line-height:1.62;margin:0 0 10px}
+.policy a{color:var(--accent)}
+.ck{list-style:none;padding:0;margin:0 0 14px}
+.ck li{padding:10px 0;border-top:1px solid rgba(255,255,255,.08)}
+.ck code{font:600 13px var(--mono);color:var(--beam);margin-right:8px}
+.ck-meta{display:block;font:500 12px var(--mono);color:var(--faint);margin:2px 0 4px}
 /* La .topbar è sticky: senza margine l'ancora #verifica finisce sotto la barra. */
 #verifica{scroll-margin-top:96px}
 .speclist{border-top:1px solid var(--card-line)}

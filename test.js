@@ -1562,8 +1562,10 @@ ok(jsonLdCount('<script>var s="<script type=\'application/ld+json\'>{}"</script>
 // report/ui: ogni t('…') letterale di /report ha la voce nei 5 dizionari. La chiave è la
 // stringa italiana: senza voce, il sito inglese mostra l'italiano e nessun errore lo segnala.
 {
-  const src = ['./web/app/report/page.jsx', './web/app/report/riga.mjs', './web/app/geo-dettaglio.jsx', './web/app/page.jsx'].map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+  const src = ['./web/app/report/page.jsx', './web/app/report/riga.mjs', './web/app/geo-dettaglio.jsx', './web/app/page.jsx', './web/app/cookie/page.jsx'].map((f) => fs.readFileSync(f, 'utf8')).join('\n');
   const chiavi = [...src.matchAll(/\bt\(\s*'((?:[^'\\]|\\.)*)'/g)].map((m) => m[1].replace(/\\'/g, "'"));
+  // <Rich s="…"> passa la chiave a t() dentro i18n.jsx: la regex sopra non la vede
+  chiavi.push(...[...src.matchAll(/<Rich s="([^"]+)"/g)].map((m) => m[1]));
   ok(chiavi.length > 20, `report/ui: chiavi t() estratte (${chiavi.length})`);
   const diz = { en, de: UI_DE, fr: UI_FR, es: UI_ES, pt: UI_PT };
   const mancanti = Object.entries(diz).flatMap(([l, d]) => chiavi.filter((k) => !d[k]).map((k) => l + ': ' + k));
@@ -1576,6 +1578,17 @@ ok(jsonLdCount('<script>var s="<script type=\'application/ld+json\'>{}"</script>
     const senza = Object.entries(diz).flatMap(([l, d]) => etichette.filter((k) => !d[k]).map((k) => l + ': ' + k));
     ok(senza.length === 0, `report/ui: etichette LABELS di ${f} tradotte (mancanti: ${senza.slice(0, 4).join(' | ')})`);
   }
+}
+
+// cookie: il banner porta alla policy di Beacon nella lingua della pagina, non a quella di
+// lucarimediotti.com (Complianz, solo italiano, non nomina Beacon); /cookie ha title e
+// description propri, e il footer la linka in tutte le lingue.
+{
+  const consent = fs.readFileSync('./web/app/consent.jsx', 'utf8');
+  const layout = fs.readFileSync('./web/app/layout.jsx', 'utf8');
+  ok(consent.includes("href={langPath(lang, '/cookie')}") && !consent.includes('lucarimediotti.com/cookie-policy'), 'cookie: il banner linka /cookie nella lingua corrente');
+  ok(/'\/cookie': \{[\s\S]*?pt: \[/.test(layout), 'cookie: META_PATH ha /cookie fino al portoghese');
+  ok(layout.includes("href={langPath(lang, '/cookie')}") && /COOKIE_LABEL = \{[^}]*pt:/.test(layout), 'cookie: link nel footer con etichetta per lingua');
 }
 
 // report/riga: la riga sotto ogni categoria GEO deve spiegare il voto, anche quando a

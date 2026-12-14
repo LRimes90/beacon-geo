@@ -25,10 +25,28 @@ const META = {
   pt: ['Beacon — as IA leem o teu site?',
     'Verifica robots.txt, llms.txt e dados JSON-LD com um fetch de 5 crawlers de IA. Verificador gratuito de AI-readiness e GEO.'],
 };
+// Etichetta del link alla cookie policy nel footer (Server Component, fuori dai
+// dizionari client): stessi valori della voce 'Cookie policy' di translations/.
+const COOKIE_LABEL = { it: 'Cookie policy', en: 'Cookie policy', de: 'Cookie-Richtlinie',
+  fr: 'Politique de cookies', es: 'Política de cookies', pt: 'Política de cookies' };
 // Title e description propri di una rotta. Senza, ogni pagina di una lingua ha lo
 // stesso title della home e Google la tratta come quasi duplicata (GSC 02.12.2026:
 // «Rilevata, ma attualmente non indicizzata»). Le rotte assenti usano META.
 const META_PATH = {
+  '/cookie': {
+    it: ['Cookie policy · Beacon',
+      'Cosa salva Beacon nel tuo browser: poche voci tecniche e, solo con il tuo consenso, i cookie di Google Analytics 4.'],
+    en: ['Cookie policy · Beacon',
+      'What Beacon stores in your browser: a few technical entries and, only with your consent, Google Analytics 4 cookies.'],
+    de: ['Cookie-Richtlinie · Beacon',
+      'Was Beacon in deinem Browser speichert: wenige technische Einträge und, nur mit deiner Einwilligung, Cookies von Google Analytics 4.'],
+    fr: ['Politique de cookies · Beacon',
+      'Ce que Beacon enregistre dans ton navigateur : quelques éléments techniques et, seulement avec ton consentement, les cookies de Google Analytics 4.'],
+    es: ['Política de cookies · Beacon',
+      'Qué guarda Beacon en tu navegador: unas pocas entradas técnicas y, solo con tu consentimiento, las cookies de Google Analytics 4.'],
+    pt: ['Política de cookies · Beacon',
+      'O que o Beacon guarda no teu navegador: poucas entradas técnicas e, só com o teu consentimento, os cookies do Google Analytics 4.'],
+  },
   '/aiact': {
     it: ['Il tuo sito è pronto per l’AI Act? Verifica gratuita · Beacon',
       'Obblighi dell’AI Act per aziende e PMI: chatbot, contenuti generati, scadenze dal 2 agosto 2026. Dieci domande e una scansione del sito, gratis.'],
@@ -196,13 +214,15 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <LangProvider initialLang={lang}>{children}<BackToTop /><Consent /></LangProvider>
         {/* Footer fuori da LangProvider di proposito: contiene solo nomi propri e
-            percorsi di file, quindi non ha nulla da tradurre e resta un Server Component. */}
+            percorsi di file, quindi non ha nulla da tradurre e resta un Server Component.
+            Unica eccezione la cookie policy: etichetta da COOKIE_LABEL, lingua da ctx(). */}
         <footer className="site-foot">
           <p>Beacon · <a href="https://github.com/LRimes90/beacon-geo">GitHub</a> · MIT ·{' '}
             <a href="https://lucarimediotti.com/">Luca Rimediotti</a></p>
           <p><a href="/llms.txt">llms.txt</a> · <a href="/skill.md">skill.md</a> ·{' '}
             <a href="/sitemap.xml">sitemap.xml</a> · <a href="/robots.txt">robots.txt</a> ·{' '}
             {/* Riapre il banner del consenso: il listener è in consent.jsx. */}
+            <a href={langPath(lang, '/cookie')}>{COOKIE_LABEL[lang]}</a> ·{' '}
             <button type="button" data-consent-open>Cookie</button></p>
         </footer>
       </body>
