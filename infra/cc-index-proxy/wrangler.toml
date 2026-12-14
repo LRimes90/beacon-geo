@@ -1,0 +1,6 @@
+# Worker cc-index-proxy (account Cloudflare personale). Deploy: `npx wrangler deploy` da questa cartella.
+# ALLOW_IPS è un secret, non sta qui: il repo è pubblico.
+name = "cc-index-proxy"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
