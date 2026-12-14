@@ -297,4 +297,7 @@ export const de = {
   "Rifiuta": "Ablehnen",
   "Cookie policy": "Cookie-Richtlinie",
   "Consenso ai cookie": "Cookie-Einwilligung",
+  "Illumino il sito…": "Durchleuchte die Website…",
+  "Leggo la pagina, robots.txt e i file per agenti, provo i crawler AI e cerco il sito in Common Crawl.": "Lese die Seite, robots.txt und die Dateien für Agenten, teste die KI-Crawler und suche die Website in Common Crawl.",
+  "Common Crawl può impiegare fino a 11 secondi.": "Common Crawl kann bis zu 11 Sekunden brauchen.",
 };

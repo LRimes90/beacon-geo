@@ -145,6 +145,15 @@ button.go:disabled{opacity:.45; cursor:not-allowed; box-shadow:none}
 .gauge .fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.2,.7,.2,1)}
 .gauge .num{fill:var(--ink);font:700 32px var(--serif);text-anchor:middle}
 .gauge .unit{fill:var(--muted);font:600 11px var(--mono);text-anchor:middle}
+/* Attesa dell'audit: la card del risultato, col fascio del faro al posto del punteggio */
+.attesa{margin-top:40px; animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.faro{width:132px;height:132px;flex:none;overflow:visible}
+.faro .track{fill:none;stroke:rgba(255,255,255,.08);stroke-width:10}
+.faro .fascio{fill:none;stroke:var(--beam);stroke-width:10;stroke-linecap:round;stroke-dasharray:70 282;
+  transform-origin:66px 66px;animation:gira 1.6s linear infinite;filter:drop-shadow(0 0 6px rgba(232,177,90,.55))}
+.faro .lume{fill:var(--beam);filter:drop-shadow(0 0 8px rgba(232,177,90,.8));animation:pulse 1.6s ease-in-out infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+.attesa .tempo{margin-top:10px;font:600 12px var(--mono);color:var(--faint)}
 .rmeta .host{font:600 14px var(--mono);color:var(--accent);word-break:break-all}
 .rmeta .verdict{font:700 22px var(--serif);margin:.15em 0}
 .rmeta .sub{color:var(--muted);font-size:13px}
@@ -295,6 +304,7 @@ button.go:disabled{opacity:.45; cursor:not-allowed; box-shadow:none}
 @media (prefers-reduced-motion: reduce){
   body::before,.brand .dot{animation:none}
   .result{animation:none} .gauge .fill,.bar i,.fcard{transition:none}
+  .attesa,.faro .fascio,.faro .lume{animation:none} /* fermo: restano arco, secondi e testo */
 }
 
 /* Footer globale (layout.jsx): licenza, repo, autore e i file per agenti.

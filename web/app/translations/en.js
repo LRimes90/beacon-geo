@@ -303,4 +303,7 @@ export const en = {
   "Rifiuta": "Reject",
   "Cookie policy": "Cookie policy",
   "Consenso ai cookie": "Cookie consent",
+  "Illumino il sito…": "Illuminating the site…",
+  "Leggo la pagina, robots.txt e i file per agenti, provo i crawler AI e cerco il sito in Common Crawl.": "Reading the page, robots.txt and agent files, testing AI crawlers and looking for the site in Common Crawl.",
+  "Common Crawl può impiegare fino a 11 secondi.": "Common Crawl can take up to 11 seconds.",
 };

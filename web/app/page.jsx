@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import ToolNav from './nav';
 import Turnstile from './turnstile';
 import { useLang, Rich } from './i18n';
@@ -41,6 +41,32 @@ function Gauge({ score }) {
       <text className="num" x="66" y="70">{score}</text>
       <text className="unit" x="66" y="90">/ 100</text>
     </svg>
+  );
+}
+
+// Attesa dell'audit: 5-11 s, quasi tutti di Common Crawl (CDX 4,5-10,6 s, misura 2026-12-14).
+// Il server non manda passi intermedi: niente barra o spunte finte, solo il fascio del faro
+// che gira (indeterminato), i secondi veri e cosa stiamo controllando. Stessa card e stessa
+// misura del Gauge: a fine analisi il punteggio prende il posto del fascio.
+function Attesa({ host }) {
+  const { t } = useLang();
+  const [h] = useState(host); // fissato all'avvio: se l'utente riscrive l'indirizzo, la card non cambia
+  const [s, setS] = useState(0);
+  useEffect(() => { const id = setInterval(() => setS((x) => x + 1), 1000); return () => clearInterval(id); }, []);
+  return (
+    <section className="rhead attesa" role="status">
+      <svg className="faro" viewBox="0 0 132 132" aria-hidden="true" focusable="false">
+        <circle className="track" cx="66" cy="66" r="56" />
+        <circle className="fascio" cx="66" cy="66" r="56" />
+        <circle className="lume" cx="66" cy="66" r="7" />
+      </svg>
+      <div className="rmeta">
+        <div className="host">{h}</div>
+        <div className="verdict">{t('Illumino il sito…')}</div>
+        <div className="sub">{t('Leggo la pagina, robots.txt e i file per agenti, provo i crawler AI e cerco il sito in Common Crawl.')}</div>
+        <div className="tempo"><span aria-hidden="true">{s} s</span>{s >= 6 && <span> · {t('Common Crawl può impiegare fino a 11 secondi.')}</span>}</div>
+      </div>
+    </section>
   );
 }
 
@@ -97,7 +123,7 @@ export default function Home() {
           <p className="lede">{t("Inserisci l'indirizzo: in un attimo scopri cosa trovano i crawler AI, cosa gli sfugge e da dove partire per migliorare.")}</p>
         </header>
 
-        <form onSubmit={run} id="analizza">
+        <form onSubmit={run} id="analizza" aria-busy={loading}>
           <input type="text" placeholder={t('iltuosito.it')} value={url} onChange={(e) => setUrl(e.target.value)} aria-label={t('Indirizzo del sito')} />
           <button type="submit" className="go" disabled={loading || !url}>{loading ? t('Analizzo…') : t('Illumina →')}</button>
         </form>
@@ -105,6 +131,7 @@ export default function Home() {
         <Turnstile onToken={setTk} />
 
         {err && <p className="err">⚠ {err}</p>}
+        {loading && <Attesa host={url} />}
 
         {res && (
           <section className="result">
