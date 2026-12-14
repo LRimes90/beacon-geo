@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import ToolNav from './nav';
 import Turnstile from './turnstile';
 import { useLang, Rich } from './i18n';
+import { langPath } from './locales';
 import { LABELS, fixesOf, pin, CategoriaGeo, DaSistemare } from './geo-dettaglio';
 
 const color = (s) => (s >= 80 ? 'var(--good)' : s >= 60 ? 'var(--warn)' : s >= 40 ? 'var(--mid)' : 'var(--crit)');
@@ -235,8 +236,9 @@ export default function Home() {
         <div className="foot-bot">
           <span>© 2026 Beacon · open source</span>
           <span className="flegal">
-            {/* Pagine legali del dominio principale (Beacon vive sul sottodominio) */}
-            <a href="https://lucarimediotti.com/privacy-policy/">Privacy</a> · <a href="https://lucarimediotti.com/cookie-policy/">Cookie</a> · <a href="https://lucarimediotti.com/termini-e-condizioni/">{t('Termini')}</a>
+            {/* Privacy e termini dal dominio principale; i cookie hanno la pagina propria di Beacon,
+                perché la policy Complianz di lucarimediotti.com non nomina Beacon */}
+            <a href="https://lucarimediotti.com/privacy-policy/">Privacy</a> · <a href={langPath(lang, '/cookie')}>Cookie</a> ·<a href="https://lucarimediotti.com/termini-e-condizioni/">{t('Termini')}</a>
           </span>
           <span>{t('Un progetto di Luca Rimediotti')}</span>
         </div>
