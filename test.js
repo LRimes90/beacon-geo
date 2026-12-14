@@ -1589,6 +1589,12 @@ ok(jsonLdCount('<script>var s="<script type=\'application/ld+json\'>{}"</script>
   ok(consent.includes("href={langPath(lang, '/cookie')}") && !consent.includes('lucarimediotti.com/cookie-policy'), 'cookie: il banner linka /cookie nella lingua corrente');
   ok(/'\/cookie': \{[\s\S]*?pt: \[/.test(layout), 'cookie: META_PATH ha /cookie fino al portoghese');
   ok(layout.includes("href={langPath(lang, '/cookie')}") && /COOKIE_LABEL = \{[^}]*pt:/.test(layout), 'cookie: link nel footer con etichetta per lingua');
+  // Ogni footer, anche quello proprio della home, deve puntare a /cookie: nessun file di web/app
+  // può linkare ancora la policy Complianz (sfuggito al primo rilascio, 2026-12-14).
+  const residui = fs.readdirSync('./web/app', { recursive: true })
+    .filter((f) => /\.(jsx?|mjs)$/.test(f))
+    .filter((f) => fs.readFileSync('./web/app/' + f, 'utf8').includes('lucarimediotti.com/cookie-policy'));
+  ok(residui.length === 0, 'cookie: nessun link residuo alla cookie policy di lucarimediotti.com (' + residui.join(', ') + ')');
 }
 
 // report/riga: la riga sotto ogni categoria GEO deve spiegare il voto, anche quando a
