@@ -243,13 +243,31 @@ export async function auditHtmlSnapshot(rawUrl, html, { lang = 'it' } = {}) {
 // pur essendo in CC-MAIN-2026-30). Risolviamo l'indice più recente da collinfo.json.
 const CC_FALLBACK_INDEX = 'CC-MAIN-2026-30';
 let ccIndexCache = null;
+
+// Dal server di produzione index.commoncrawl.org rifiuta la connessione dall'IP di uscita
+// dell'hosting (ticket Namecheap NC-DXO-8990, dic. 2026). Solo su rifiuto o reset si ripassa
+// dal Worker Cloudflare cc-index-proxy, che accetta soltanto gli IP autorizzati: altrove
+// (CLI sul Mac) la chiamata diretta riesce e il Worker non entra. Timeout e 5xx restano
+// risposte di Common Crawl e non cambiano strada.
+const CC_DIRECT = 'https://index.commoncrawl.org';
+const CC_PROXY = 'https://cc-index-proxy.rimeacul.workers.dev';
+async function ccFetch(path, ms) {
+  for (const base of [CC_DIRECT, CC_PROXY]) {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), ms);
+    try {
+      return await fetch(base + path, { signal: ctrl.signal });
+    } catch (e) {
+      const code = e && e.cause && e.cause.code;
+      if (base === CC_PROXY || (code !== 'ECONNREFUSED' && code !== 'ECONNRESET')) throw e;
+    } finally { clearTimeout(t); }
+  }
+}
 async function latestCcIndex() {
   if (ccIndexCache) return ccIndexCache;
   try {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 6000);
-    // clearTimeout nel finally: se la fetch lancia, il timer non tiene vivo il processo per 6 s
-    const res = await fetch('https://index.commoncrawl.org/collinfo.json', { signal: ctrl.signal }).finally(() => clearTimeout(t));
+    // ccFetch libera il timer nel finally: se la fetch lancia, non tiene vivo il processo per 6 s
+    const res = await ccFetch('/collinfo.json', 6000);
     if (!res.ok) return CC_FALLBACK_INDEX;
     const list = await res.json();
     // collinfo.json è ordinato dal più recente; "id" è già nella forma CC-MAIN-YYYY-WW.
@@ -266,12 +284,10 @@ async function commonCrawl(host) {
   // Sui 5xx niente secondo tentativo: il 2026-12-10 il CDX rispondeva 504 dopo ~10s e il
   // retry portava /api/audit a 27-37s per arrivare comunque a null.
   const index = await latestCcIndex();
-  const url = `https://index.commoncrawl.org/${index}-index?url=${encodeURIComponent(host)}%2F*&output=json&limit=1`;
+  const path = `/${index}-index?url=${encodeURIComponent(host)}%2F*&output=json&limit=1`;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 15000);
-      const res = await fetch(url, { signal: ctrl.signal }).finally(() => clearTimeout(t));
+      const res = await ccFetch(path, 15000);
       // 404 = nessuna cattura per quell'host: risposta valida, non indisponibilità.
       if (res.status === 404) return false;
       if (res.status >= 500) return null;

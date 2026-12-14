@@ -1656,6 +1656,46 @@ ok(jsonLdCount('<script>var s="<script type=\'application/ld+json\'>{}"</script>
   } finally { globalThis.fetch = realFetch; }
 }
 
+// commonCrawl: connessione rifiutata verso index.commoncrawl.org (server di produzione, dic. 2026)
+// = stessa richiesta dal Worker cc-index-proxy; un errore di rete diverso non cambia strada.
+{
+  const realFetch = globalThis.fetch;
+  const rifiutata = () => {
+    const e = new TypeError('fetch failed');
+    e.cause = Object.assign(new Error('connect ECONNREFUSED 54.237.141.66:443'), { code: 'ECONNREFUSED' });
+    return e;
+  };
+  const snap = '<!doctype html><html lang="it"><head><title>T</title></head><body><h1>T</h1></body></html>';
+  let viaProxy = [];
+  globalThis.fetch = async (u) => {
+    u = String(u);
+    if (u.startsWith('https://index.commoncrawl.org/')) throw rifiutata();
+    if (u.startsWith('https://cc-index-proxy.rimeacul.workers.dev/')) {
+      viaProxy.push(u.slice('https://cc-index-proxy.rimeacul.workers.dev'.length));
+      // collinfo in 503: l'indice resta quello di riserva e la cache del modulo resta vuota
+      if (u.includes('collinfo.json')) return new Response('', { status: 503 });
+      return new Response('{"urlkey":"x"}\n', { status: 200 });
+    }
+    throw new Error('rete spenta nel test');
+  };
+  try {
+    const r = await auditHtmlSnapshot('http://127.0.0.1/pagina/', snap);
+    // collinfo può essere già in cache da un test precedente: si controlla solo la query CDX
+    const cdx = viaProxy.filter((p) => p !== '/collinfo.json');
+    ok(cdx.length === 1 && /^\/CC-MAIN-\d{4}-\d{2}-index\?url=127\.0\.0\.1%2F\*&output=json&limit=1$/.test(cdx[0]),
+      `commonCrawl: CDX rifiutato passa dal Worker con lo stesso path (${viaProxy.join(' ')})`);
+    ok(r.categories.offsite.unmeasured !== true, 'commonCrawl: via Worker l\'offsite torna misurato');
+
+    viaProxy = [];
+    globalThis.fetch = async (u) => {
+      if (String(u).startsWith('https://cc-index-proxy.rimeacul.workers.dev/')) viaProxy.push(String(u));
+      throw new Error('rete spenta nel test');
+    };
+    await auditHtmlSnapshot('http://127.0.0.1/pagina/', snap);
+    ok(viaProxy.length === 0, `commonCrawl: errore di rete non «rifiutato» = niente Worker (${viaProxy.length})`);
+  } finally { globalThis.fetch = realFetch; }
+}
+
 // anti-DNS-rebinding: lookup dentro la connessione + pinnedFetch (offline, resolver finto)
 {
   const cbLookup = (look, host, opts) => new Promise((res) => look(host, opts, (e, a, f) => res({ e, a, f })));
