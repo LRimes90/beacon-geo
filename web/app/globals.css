@@ -92,6 +92,8 @@ h1 .hl{font-family:var(--corsivo); font-style:italic; font-weight:500; letter-sp
 .simbolo{position:relative; aspect-ratio:1; min-height:0; width:min(100%,78svh); justify-self:center; display:grid; grid-template:100%/100%; place-items:center; z-index:1}
 .disco{position:absolute; inset:7%; border-radius:50%; background:var(--luna);
   box-shadow:0 0 14vw rgba(240,230,211,.13)}
+.disco svg{position:absolute;inset:-34%;width:168%;max-width:none;fill:none;stroke:currentColor;opacity:.13;
+  -webkit-mask:radial-gradient(circle closest-side,#000 60%,transparent);mask:radial-gradient(circle closest-side,#000 60%,transparent)}
 .simbolo img{position:relative; width:112%; max-width:none; height:auto; z-index:2; filter:drop-shadow(-10px 30px 26px rgba(30,8,2,.42))}
 .faro .simbolo img{width:122%}
 .lente .simbolo img{width:118%}
