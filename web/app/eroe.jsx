@@ -3,13 +3,18 @@
 // nella stessa posizione ovunque. Il fascio esce solo dal faro (home).
 import { useEffect, useRef } from 'react';
 
+const ANELLI = [108, 114, 120, 126, 132, 138, 144, 150, 156, 162];
+
 export default function Eroe({ img, piccola, nome, children }) {
   return (
     <div className={`eroe scura ${nome}`}>
       <div className="testo">{children}</div>
       {/* Decorativo: alt vuoto, il contenuto è tutto nel testo. */}
       <div className="simbolo" aria-hidden="true">
-        <span className="disco" />
+        <span className="disco">
+          {/* Anelli attorno al disco: stessa geometria di lucarimediotti.com (raggio del disco = 100) */}
+          <svg viewBox="-168 -168 336 336">{ANELLI.map((r) => <circle key={r} r={r} />)}</svg>
+        </span>
         {nome === 'faro' && <span className="luce"><i /><i /></span>}
         <img src={img.src} srcSet={`${piccola.src} ${piccola.width}w, ${img.src} ${img.width}w`}
           sizes="(max-width:900px) 84vw, 48vw" width={img.width} height={img.height} alt="" fetchPriority="high" />
