@@ -1,6 +1,9 @@
 'use client';
 import { useState } from 'react';
 import ToolNav from '../nav';
+import Eroe, { Esito } from '../eroe';
+import oggetto from '../img/movimento.webp';
+import oggettoM from '../img/movimento-m.webp';
 import Turnstile from '../turnstile';
 import { useLang, Rich } from '../i18n';
 import DeviceSwitch from '../device-switch';
@@ -39,7 +42,8 @@ export default function Perf() {
     <>
       <ToolNav active="perf" tag="performance" />
 
-      <main className="wrap">
+      <main>
+        <Eroe img={oggetto} piccola={oggettoM} nome="movimento">
         <header className="hero">
                     <a className="back-home" href="https://lucarimediotti.com">&larr; {t('Torna a lucarimediotti.com')}</a>
           <div className="kicker">Performance · Core Web Vitals · Lighthouse</div>
@@ -47,7 +51,7 @@ export default function Perf() {
           <p className="lede">{t('Punteggio Lighthouse reale e Core Web Vitals via PageSpeed Insights di Google — gli stessi numeri che usano i motori di ricerca.')}</p>
         </header>
 
-        <form onSubmit={run}>
+        <form onSubmit={run} aria-busy={loading}>
           <input type="text" placeholder={t('iltuosito.it')} value={url} onChange={(e) => setUrl(e.target.value)} aria-label={t('Indirizzo del sito da analizzare')} />
           <button type="submit" className="go" disabled={loading || !url}>{loading ? t('Misuro…') : t('Misura →')}</button>
         </form>
@@ -55,16 +59,19 @@ export default function Perf() {
 
         {err && <p className="err">⚠ {err}</p>}
 
-        {res && <div style={{ marginTop: 22 }}><DeviceSwitch device={device} onChange={setDevice} /></div>}
+        </Eroe>
+
+        {res && <div className="chiara taglio"><div className="wrap"><Esito>
+        <div><DeviceSwitch device={device} onChange={setDevice} /></div>
 
         {cur && !cur.ok && (
           <aside className="notice" style={{ marginTop: 18 }}><span>{t('Misurazione non riuscita:')} {cur.reason}</span></aside>
         )}
 
         {p && (
-          <section className="result">
+          <>
             <header className="rhead">
-              <div style={{ fontFamily: 'var(--serif)', fontWeight: 700, fontSize: 44, color: color(p.score) }}>{p.score}<span style={{ fontSize: 18, color: 'var(--muted)' }}>/100</span></div>
+              <div style={{ fontFamily: 'var(--serif)', fontWeight: 560, letterSpacing: '-.05em', lineHeight: 1, fontSize: 'clamp(64px, 8vw, 120px)', color: color(p.score) }}>{p.score}<span style={{ fontSize: 18, letterSpacing: 0, color: 'var(--muted)' }}>/100</span></div>
               <div className="rmeta">
                 <div className="host">{cur.url}</div>
                 <div className="verdict">{t(verdict(p.score))}</div>
@@ -87,8 +94,9 @@ export default function Perf() {
                 <ul>{p.opportunities.map((o, i) => <li key={i}>{o.title} <em style={{ color: 'var(--muted)' }}>(~{(o.savingsMs / 1000).toFixed(1)}s)</em></li>)}</ul>
               </section>
             )}
-          </section>
+          </>
         )}
+        </Esito></div></div>}
       </main>
     </>
   );

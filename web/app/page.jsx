@@ -1,6 +1,9 @@
 'use client';
 import { useState, useEffect } from 'react';
 import ToolNav from './nav';
+import Eroe, { Esito } from './eroe';
+import oggetto from './img/faro.webp';
+import oggettoM from './img/faro-m.webp';
 import Turnstile from './turnstile';
 import { useLang, Rich } from './i18n';
 import { langPath } from './locales';
@@ -9,28 +12,14 @@ import { LABELS, fixesOf, pin, CategoriaGeo, DaSistemare } from './geo-dettaglio
 const color = (s) => (s >= 80 ? 'var(--good)' : s >= 60 ? 'var(--warn)' : s >= 40 ? 'var(--mid)' : 'var(--crit)');
 const verdict = (s) => (s >= 80 ? 'Buono' : s >= 60 ? 'Discreto' : s >= 40 ? 'Da migliorare' : 'Critico');
 
-// --- icone (stroke = currentColor) ---
-const I = {
-  robot: <path d="M12 3v3m-5 0h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Zm2 5h.01M15 11h.01M9 15h6" />,
-  file: <path d="M14 3H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7l-4-4Zm0 0v4h4M9 13h6M9 17h6" />,
-  braces: <path d="M8 4a3 3 0 0 0-3 3v2a2 2 0 0 1-2 2 2 2 0 0 1 2 2v2a3 3 0 0 0 3 3m8-16a3 3 0 0 1 3 3v2a2 2 0 0 0 2 2 2 2 0 0 0-2 2v2a3 3 0 0 1-3 3" />,
-  lines: <path d="M4 6h16M4 12h12M4 18h8" />,
-  link: <path d="M9 15l6-6M10 6l1-1a4 4 0 0 1 6 6l-1 1M14 18l-1 1a4 4 0 0 1-6-6l1-1" />,
-  shield: <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Zm-2.5 8.5 2 2 3.5-4" />,
-  gear: <><circle cx="12" cy="12" r="3.2" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9 19 19M19 5l-2.1 2.1M7.1 16.9 5 19" /></>,
-};
-const Icon = ({ k }) => (
-  <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">{I[k]}</svg>
-);
-
 const FEATURES = [
-  { k: 'robot', t: 'Accesso AI', d: 'robots.txt e blocchi lato server, più un fetch dal vivo che impersona 5 crawler AI: verifichiamo se ti raggiungono davvero, non solo cosa dichiari.' },
-  { k: 'file', t: 'File per agenti', d: 'llms.txt, sitemap e i formati emergenti per gli agenti — skill.md, .well-known/mcp.json, WebMCP. Qui quasi nessuno è ancora pronto.' },
-  { k: 'braces', t: 'Dati strutturati e SEO', d: 'title, meta description, JSON-LD Schema.org, canonical, hreflang, Open Graph e Twitter Card: i segnali che spiegano alle macchine chi sei.' },
-  { k: 'lines', t: 'Leggibilità macchina', d: 'quanto testo vede una macchina nell\'HTML servito, il peso della semantica, la gerarchia dei titoli e gli alt — con e senza JavaScript.' },
-  { k: 'link', t: 'Visibilità off-site', d: 'accesso a CCBot e presenza in Common Crawl, il dataset su cui molti modelli si sono addestrati.' },
-  { k: 'shield', t: 'Segnali e diritti AI', d: 'TDMRep, licenze RSL e Content-Signal: cosa dichiari alle AI su uso e addestramento. Lo mostriamo, non lo pesiamo.', info: true },
-  { k: 'gear', t: 'Fondamentali tecnici', d: 'HTTPS, indicizzabilità (meta robots noindex), viewport mobile e risposta del server: le basi che, se mancano, azzerano tutto il resto.', info: true },
+  { t: 'Accesso AI', d: 'robots.txt e blocchi lato server, più un fetch dal vivo che impersona 5 crawler AI: verifichiamo se ti raggiungono davvero, non solo cosa dichiari.' },
+  { t: 'File per agenti', d: 'llms.txt, sitemap e i formati emergenti per gli agenti — skill.md, .well-known/mcp.json, WebMCP. Qui quasi nessuno è ancora pronto.' },
+  { t: 'Dati strutturati e SEO', d: 'title, meta description, JSON-LD Schema.org, canonical, hreflang, Open Graph e Twitter Card: i segnali che spiegano alle macchine chi sei.' },
+  { t: 'Leggibilità macchina', d: 'quanto testo vede una macchina nell\'HTML servito, il peso della semantica, la gerarchia dei titoli e gli alt — con e senza JavaScript.' },
+  { t: 'Visibilità off-site', d: 'accesso a CCBot e presenza in Common Crawl, il dataset su cui molti modelli si sono addestrati.' },
+  { t: 'Segnali e diritti AI', d: 'TDMRep, licenze RSL e Content-Signal: cosa dichiari alle AI su uso e addestramento. Lo mostriamo, non lo pesiamo.', info: true },
+  { t: 'Fondamentali tecnici', d: 'HTTPS, indicizzabilità (meta robots noindex), viewport mobile e risposta del server: le basi che, se mancano, azzerano tutto il resto.', info: true },
 ];
 
 function Gauge({ score }) {
@@ -115,7 +104,8 @@ export default function Home() {
     <>
       <ToolNav active="geo" tag="AI-readiness" />
 
-      <main className="wrap">
+      <main>
+        <Eroe img={oggetto} piccola={oggettoM} nome="faro">
         <header className="hero">
           {/* Ritorno al sito principale — prima del kicker, come richiesto */}
           <a className="back-home" href="https://lucarimediotti.com">&larr; {t('Torna a lucarimediotti.com')}</a>
@@ -134,8 +124,10 @@ export default function Home() {
         {err && <p className="err">⚠ {err}</p>}
         {loading && <Attesa host={url} />}
 
+        </Eroe>
+
         {res && (
-          <section className="result">
+          <div className="chiara taglio"><div className="wrap"><Esito>
             <header className="rhead">
               <Gauge score={res.overall} />
               <div className="rmeta">
@@ -195,37 +187,36 @@ export default function Home() {
             )}
 
             {fixes.length > 0 && <section className="rights"><DaSistemare fixes={fixes} max={8} /></section>}
-          </section>
+          </Esito></div></div>
         )}
 
-        <section className="features" id="controlli">
+        <section className="chiara taglio" id="controlli"><div className="wrap">
           <div className="kicker">{t('Cosa controlliamo')}</div>
           <p className="fintro">{t("Sei categorie fanno il punteggio; le ultime due sono controlli informativi. Tutto misurato sull'HTML servito — senza fidarci solo di ciò che il sito dichiara.")}</p>
           <div className="speclist">
             {FEATURES.map((f) => (
               <article className={'specrow' + (f.info ? ' info' : '')} key={f.t}>
                 <div className="spec-h">
-                  <span className="ic"><Icon k={f.k} /></span>
                   <h3>{t(f.t)}{f.info && <span className="badge" aria-hidden="true">info</span>}</h3>
                 </div>
                 <p>{t(f.d)}</p>
               </article>
             ))}
           </div>
-        </section>
+        </div></section>
 
-        <section className="features" id="suite" style={{ marginTop: 44 }}>
+        <section className="invito taglio" id="suite"><div className="wrap">
           <div className="kicker">{t('La suite Beacon')}</div>
           <p className="fintro">{t("Non solo GEO. Beacon controlla anche l'accessibilità (WCAG/EAA) e la performance, e le unisce in un report unico pronto per il cliente.")}</p>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+          <div className="azioni">
             <a className="dl" href="/a11y">{t('Accessibilità')} · WCAG/EAA →</a>
             <a className="dl" href="/perf">Performance · Lighthouse →</a>
             <a className="dl" href="/report">{t('Report completo')} →</a>
           </div>
-        </section>
+        </div></section>
       </main>
 
-      <footer className="foot">
+      <footer className="foot scura taglio">
         <div className="foot-in">
           <div className="fleft">
             <div className="fbrand">Beacon <span className="hl">🔦</span></div>

@@ -1,6 +1,9 @@
 'use client';
 import { useState } from 'react';
 import ToolNav from '../nav';
+import Eroe, { Esito } from '../eroe';
+import oggetto from '../img/coltellino-rosso.webp';
+import oggettoM from '../img/coltellino-rosso-m.webp';
 import Turnstile from '../turnstile';
 import { useLang, Rich } from '../i18n';
 import { LABELS, col, pin, fixesOf, CategoriaGeo, DaSistemare } from '../geo-dettaglio';
@@ -28,9 +31,9 @@ function Detail({ title, info, score, c, verdict, desc, children, fixes = [] }) 
     <section className="rights" style={{ marginTop: 18 }}>
       <div className="rt" style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
         <span>{title} <span className="info">· {info}</span></span>
-        {score != null && <span style={{ font: '700 15px var(--mono)', color: c, letterSpacing: 0 }}>{score}/100 · {verdict}</span>}
+        {score != null && <span style={{ font: '400 16px var(--mono)', color: c, letterSpacing: 0 }}>{score}/100 · {verdict}</span>}
       </div>
-      <p style={{ fontSize: 13.5, color: 'var(--muted)', maxWidth: '70ch', margin: '6px 0 0' }}>{desc}</p>
+      <p style={{ fontSize: 15, color: 'var(--muted)', maxWidth: '70ch', margin: '6px 0 0' }}>{desc}</p>
       {children}
       <DaSistemare fixes={fixes} />
     </section>
@@ -62,7 +65,7 @@ function A11yDetail({ a11y }) {
       <ul style={{ gridTemplateColumns: GRID, gap: '9px 22px', marginTop: 14 }}>
         {checks.map((c, i) => {
           const [cls, ico] = pin(c.status);
-          return <li key={i}><span className={cls}>{ico}</span><span><span style={{ color: 'var(--ink)' }}>{c.name}</span><br /><span style={{ fontSize: 12, color: 'var(--faint)' }}>{c.detail}</span></span></li>;
+          return <li key={i}><span className={cls}>{ico}</span><span><span style={{ color: 'var(--ink)' }}>{c.name}</span><br /><span style={{ fontSize: 15, color: 'var(--faint)' }}>{c.detail}</span></span></li>;
         })}
       </ul>
     </Detail>
@@ -85,9 +88,9 @@ function PerfDetail({ perf, device }) {
       fixes={opportunities.map((o) => `${o.title} (~${ms(o.savingsMs)})`)}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10, marginTop: 14 }}>
         {metrics.map((m) => (
-          <div key={m.id} title={m.name} style={{ border: '1px solid var(--card-line)', borderRadius: 10, padding: '10px 12px' }}>
-            <div style={{ font: '600 11px var(--mono)', color: 'var(--faint)' }}>{m.name.split(' · ')[0]}</div>
-            <div style={{ font: '700 20px var(--serif)', color: STATO[m.status] || 'var(--ink)' }}>{m.detail}</div>
+          <div key={m.id} title={m.name} style={{ border: '1px solid var(--card-line)', padding: '10px 12px' }}>
+            <div style={{ font: '400 14px/1.4 var(--mono)', color: 'var(--faint)' }}>{m.name.split(' · ')[0]}</div>
+            <div style={{ font: '560 24px var(--serif)', color: STATO[m.status] || 'var(--ink)' }}>{m.detail}</div>
           </div>
         ))}
       </div>
@@ -97,10 +100,10 @@ function PerfDetail({ perf, device }) {
 
 function Card({ label, score, sub, c }) {
   return (
-    <div style={{ flex: 1, minWidth: 150, background: 'var(--card)', border: '1px solid var(--card-line)', borderRadius: 14, padding: '18px 20px' }}>
-      <div style={{ font: '600 11px/1 var(--mono)', letterSpacing: '.08em', textTransform: 'uppercase', color: 'var(--muted)' }}>{label}</div>
-      <div style={{ font: '700 40px/1.1 var(--serif)', margin: '.15em 0', color: score == null ? 'var(--faint)' : c }}>{score == null ? '—' : score}{score == null ? '' : <span style={{ font: '600 14px var(--mono)', color: 'var(--muted)' }}>/100</span>}</div>
-      <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>{sub}</div>
+    <div style={{ flex: 1, minWidth: 150, background: 'var(--card)', border: '1px solid var(--card-line)', padding: '18px 20px' }}>
+      <div style={{ font: '400 14px/1.4 var(--mono)', color: 'var(--muted)' }}>{label}</div>
+      <div style={{ font: '560 56px/1.1 var(--serif)', margin: '.15em 0', color: score == null ? 'var(--faint)' : c }}>{score == null ? '—' : score}{score == null ? '' : <span style={{ font: '400 14px/1.4 var(--mono)', color: 'var(--muted)' }}>/100</span>}</div>
+      <div style={{ fontSize: 15, color: 'var(--muted)' }}>{sub}</div>
     </div>
   );
 }
@@ -154,7 +157,8 @@ export default function Report() {
   return (
     <>
       <ToolNav active="report" tag="report" />
-      <main className="wrap">
+      <main>
+        <Eroe img={oggetto} piccola={oggettoM} nome="coltellino-rosso">
         <header className="hero">
                     <a className="back-home" href="https://lucarimediotti.com">&larr; {t('Torna a lucarimediotti.com')}</a>
           <div className="kicker">{t('Report completo · GEO · Accessibilità · Performance')}</div>
@@ -162,7 +166,7 @@ export default function Report() {
           <p className="lede">{t('I tre tool in una sola scansione, in un report brandizzato pronto da consegnare al cliente.')}</p>
         </header>
 
-        <form onSubmit={run}>
+        <form onSubmit={run} aria-busy={loading}>
           <input type="text" placeholder={t('iltuosito.it')} value={url} onChange={(e) => setUrl(e.target.value)} aria-label={t('Indirizzo del sito da analizzare')} />
           <button type="submit" className="go" disabled={loading || !url}>{loading ? t('Scansiono…') : t('Scansione completa →')}</button>
         </form>
@@ -172,8 +176,10 @@ export default function Report() {
         {loading && <p className="err" style={{ color: 'var(--muted)' }}>{t('Eseguo i tre tool in parallelo — può richiedere ~30-60s (rendering + PageSpeed).')}</p>}
         {err && <p className="err">⚠ {err}</p>}
 
+        </Eroe>
+
         {res && (
-          <section className="result">
+          <div className="chiara taglio"><div className="wrap"><Esito>
             <DeviceSwitch label="Performance:" device={device} onChange={setDevice} />
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
               <Card label="GEO / AI" score={geoScore} sub={geoScore == null ? t('n/d') : 'AI-readiness'} c={col(geoScore || 0)} />
@@ -211,7 +217,7 @@ export default function Report() {
               <button type="button" className="dl" onClick={() => download('html')} disabled={busy === 'html'}>⬇ HTML</button>
               <button type="button" className="dl" onClick={() => download('md')} disabled={busy === 'md'}>⬇ Markdown</button>
             </div>
-          </section>
+          </Esito></div></div>
         )}
       </main>
     </>
