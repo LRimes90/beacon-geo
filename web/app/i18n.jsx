@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useContext, useEffect, useState } from 'react';
-import { DICTS, LANGS } from './translations';
+import { DICTS } from './translations';
 import { langPath, stripLang } from './locales';
 
 // i18n client-side come su lucarimediotti.com: la chiave È la stringa italiana,
@@ -79,23 +79,4 @@ export const useLang = () => useContext(LangCtx);
 export function Rich({ s }) {
   const { t } = useLang();
   return t(s).split('*').map((part, i) => (i % 2 ? <span className="hl" key={i}>{part}</span> : part));
-}
-
-// Selettore lingua a bandiere (desktop). Il menu mobile ha il suo, in nav.jsx.
-export function LangSwitch() {
-  const { lang, setLang } = useLang();
-  return (
-    <div className="lang-switch" role="group" aria-label="Lingua">
-      {LANGS.map((l) => (
-        <button
-          key={l.code}
-          type="button"
-          className={'lang' + (lang === l.code ? ' active' : '')}
-          aria-label={l.label}
-          aria-pressed={lang === l.code}
-          onClick={() => setLang(l.code)}
-        ><span className={`fi fi-${l.iso} lang-flag`} aria-hidden="true"></span></button>
-      ))}
-    </div>
-  );
 }

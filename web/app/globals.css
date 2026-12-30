@@ -40,26 +40,23 @@ body{
 .topbar{position:sticky; top:0; z-index:10}
 .bar-in{padding:16px var(--lato); display:flex; align-items:center; justify-content:space-between; gap:28px}
 .brand{display:flex; align-items:center; gap:12px; font:600 24px/1 var(--serif); letter-spacing:-.04em; color:var(--ink)}
-/* Quadratino rosso con la luce del faro: il punto dei manifesti, senza croce accanto al nome */
-.brand .dot{width:20px;height:20px;background:radial-gradient(circle,#fff 0 24%,var(--rosso) 26%)}
+.brand svg{flex:none}
 .brand .tag{font:400 13px/1 var(--mono); text-transform:uppercase; color:var(--muted); letter-spacing:0; margin-left:4px}
 .toolmenu{display:flex; gap:clamp(16px,2.2vw,36px); align-items:center; margin-left:auto}
 .toollink{font-size:16px; color:var(--ink); text-decoration:none; padding-block:6px; white-space:nowrap;
   background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat; transition:background-size .35s var(--molla)}
 .toollink:hover,.toollink.on{background-size:100% 1px}
 .toollink.on{color:var(--accent)}
-/* Controlli solo-mobile (iniettati nel markup, nascosti su desktop). */
-.lang-trigger,.burger{display:none}
-.lang .lang-name{display:none} /* desktop: solo bandiera; il nome appare nella tendina mobile */
+/* Hamburger e bandiere del pannello: solo mobile */
+.burger,.toolmenu .lang-switch{display:none}
 
 @media (max-width:1100px){.brand .tag{display:none}}
 
-/* MENU MOBILE ≤900px: la .toolmenu e la .lang-switch escono dal flow e diventano
-   pannelli controllati da .menu-open / .lang-open sulla .topbar (sticky → containing block). */
+/* MENU MOBILE ≤900px: la .toolmenu diventa un pannello controllato da .menu-open
+   sulla .topbar (sticky → containing block), con le bandiere in fondo. */
 @media (max-width:900px){
   .bar-in{gap:12px}
-  .lang-trigger{display:inline-flex; align-items:center; justify-content:center;
-    width:44px; height:44px; margin-left:auto; padding:0; background:none; border:0; font-size:22px; line-height:1; cursor:pointer}
+  .lingue{display:none}
   .burger{display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
     width:48px; height:48px; border-radius:50%; background:var(--rosso); color:#fff; border:0; padding:0; cursor:pointer}
   .burger span{display:block; width:18px; height:2px; background:currentColor; transition:transform .3s ease,opacity .2s ease}
@@ -68,7 +65,7 @@ body{
   .burger.open span:nth-child(3){transform:translateY(-8px) rotate(-45deg)}
 
   .toolmenu{position:absolute; top:100%; left:0; right:0; height:calc(100dvh - 100%); min-height:calc(100svh - 80px); margin:0;
-    flex-direction:column; align-items:stretch; justify-content:center; gap:0; padding:20px var(--lato) 60px;
+    flex-direction:column; align-items:stretch; gap:0; padding:20px var(--lato) 60px;
     background:var(--rosso); color:#fff; overflow:auto; visibility:hidden; clip-path:inset(0 0 100% 0);
     transition:clip-path .5s var(--molla),visibility .5s; z-index:9}
   .topbar.menu-open .toolmenu{visibility:visible; clip-path:inset(0)}
@@ -76,12 +73,9 @@ body{
     padding:16px 0; border-bottom:1px solid rgba(255,255,255,.45); background:none; white-space:normal}
   .toolmenu .toollink.on{font-family:var(--corsivo); font-style:italic; font-weight:500}
 
-  /* Prefisso `.topbar` = 2 classi: batte per SPECIFICITÀ la regola base
-     `.lang-switch{display:grid}`, che nel file viene dopo questa media query. */
-  .topbar .lang-switch{position:absolute; top:100%; right:var(--lato); display:none; margin:0;
-    background:var(--bg); border:1px solid var(--card-line); padding:6px; z-index:10}
-  .topbar.lang-open .lang-switch{display:flex; flex-direction:column}
-  .topbar .lang-switch .lang{display:flex; align-items:center; justify-content:center; width:100%; padding:10px 18px; font-size:22px}
+  .toolmenu .toollink:first-child,.toolmenu .lang-switch{margin-top:auto}
+  .toolmenu .lang-switch{display:flex; justify-content:space-between; max-width:330px; padding-top:28px; flex:none}
+  .toolmenu .toollink:nth-last-child(2){margin-bottom:auto}
 }
 
 /* ---------- EROE ---------- */
@@ -294,7 +288,7 @@ svg.faro .lume{fill:var(--luce);animation:pulse 1.6s ease-in-out infinite}
 /* ---------- FOOTER ---------- */
 .foot-in{padding:clamp(70px,8vw,130px) var(--lato) 40px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:28px}
 .foot .fbrand{font:560 clamp(64px,13vw,220px)/.85 var(--serif);letter-spacing:-.065em}
-.foot .fbrand .hl{font-size:.42em;letter-spacing:0}
+.foot .fbrand svg{height:.72em;width:auto;margin-right:.16em}
 .foot .fdesc{color:var(--muted);max-width:32em;margin:28px 0 0}
 .ghlink{display:inline-flex;align-items:center;gap:12px;font-weight:560;color:var(--ink);text-decoration:none;border:1px solid var(--faint);border-radius:99px;padding:15px 24px;transition:.25s}
 .ghlink:hover{background:var(--ink);color:var(--bg)}
@@ -303,14 +297,17 @@ svg.faro .lume{fill:var(--luce);animation:pulse 1.6s ease-in-out infinite}
 .foot-bot .flegal a{color:inherit;text-underline-offset:3px;padding-block:4px}
 .foot-bot .flegal a:hover{color:var(--ink)}
 
-/* Selettore lingua a bandiere (topbar): griglia 3×2 compatta */
-.lang-switch{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;align-items:center;gap:0 2px}
-.lang-switch .lang{background:none;border:1px solid transparent;border-radius:4px;padding:3px 5px;min-width:24px;min-height:24px;
-  font-size:19px;line-height:1;cursor:pointer;opacity:.62;transition:opacity .2s,border-color .2s}
-.lang-switch .lang:hover{opacity:1}
-.lang-switch .lang.active{opacity:1;border-color:var(--ink)}
-/* Bandiere SVG (flag-icons): le emoji-bandiera non si vedono su Windows. Misura in em dal selettore. */
-.lang-flag{border-radius:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+/* Lingue: stesso selettore di lucarimediotti.com, sigla che apre la pillola con le bandiere */
+.lang-switch{display:flex;gap:6px}
+.lang{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;border:1.5px solid transparent;background:none;color:inherit;cursor:pointer;transition:background .2s}
+.lang svg{border-radius:3px;width:26px;height:auto}
+.lang:hover{background:color-mix(in srgb,currentColor 14%,transparent)}
+.lang.active{border-color:currentColor}
+.lingue{position:relative}
+.lingue summary{list-style:none;cursor:pointer;display:grid;place-items:center;min-width:44px;height:44px;border-radius:99px;font:400 14px/1 var(--mono);letter-spacing:.05em}
+.lingue summary::-webkit-details-marker{display:none}
+.lingue summary:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+.lingue .lang-switch{position:absolute;right:0;top:calc(100% + 10px);z-index:25;padding:8px;border-radius:99px;background:var(--notte);box-shadow:0 0 0 1px rgba(255,255,255,.2),0 20px 40px -18px rgba(0,0,0,.7)}
 
 /* Ritorno al sito principale, sopra il kicker dell'eroe */
 .back-home{display:block;width:fit-content;color:var(--muted);font-size:15px;text-decoration:none;margin-bottom:clamp(14px,3svh,34px);padding-block:4px}

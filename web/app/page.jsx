@@ -7,6 +7,7 @@ import oggettoM from './img/faro-m.webp';
 import Turnstile from './turnstile';
 import { useLang, Rich } from './i18n';
 import { langPath } from './locales';
+import Marchio from './marchio';
 import { LABELS, fixesOf, pin, CategoriaGeo, DaSistemare } from './geo-dettaglio';
 
 const color = (s) => (s >= 80 ? 'var(--good)' : s >= 60 ? 'var(--warn)' : s >= 40 ? 'var(--mid)' : 'var(--crit)');
@@ -219,7 +220,7 @@ export default function Home() {
       <footer className="foot scura taglio">
         <div className="foot-in">
           <div className="fleft">
-            <div className="fbrand">Beacon <span className="hl">🔦</span></div>
+            <div className="fbrand"><Marchio />Beacon</div>
             <p className="fdesc">{t('Suite gratuita che misura cosa vedono del tuo sito le AI, gli screen reader e i motori: GEO, accessibilità (WCAG/EAA) e performance.')}</p>
           </div>
           <a className="ghlink" href="https://github.com/LRimes90/beacon-geo" target="_blank" rel="noreferrer"><span className="star">★</span> {t('Codice su GitHub')}</a>

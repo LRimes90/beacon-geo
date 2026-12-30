@@ -1,5 +1,4 @@
 import { headers } from 'next/headers';
-import 'flag-icons/css/flag-icons.min.css';
 import './globals.css';
 import BackToTop from './back-to-top';
 import Consent from './consent';
