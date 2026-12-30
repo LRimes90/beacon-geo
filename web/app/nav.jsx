@@ -1,8 +1,9 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLang } from './i18n';
 import { LANGS } from './translations';
 import { langPath } from './locales';
+import Marchio from './marchio';
 
 // Menu condiviso dei tool Beacon. Aggiungere un tool = una riga in TOOLS.
 const TOOLS = [
@@ -13,22 +14,59 @@ const TOOLS = [
   { href: '/report', key: 'report', label: 'Report completo' },
 ];
 
-export default function ToolNav({ active, tag }) {
-  const { t, lang, setLang } = useLang();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [langOpen, setLangOpen] = useState(false);
-  const activeLang = LANGS.find((l) => l.code === lang) || LANGS[0];
+// Stessi disegni di lucarimediotti.com (inc/i18n.php). SVG: Windows non mostra le emoji-bandiera.
+const BANDIERE = {
+  it: <><rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#CE2B37"/></>,
+  en: <><rect width="30" height="20" fill="#012169"/><path d="M0 0L30 20M30 0L0 20" stroke="#fff" strokeWidth="4"/><path d="M0 0L30 20M30 0L0 20" stroke="#C8102E" strokeWidth="1.5"/><path d="M15 0V20M0 10H30" stroke="#fff" strokeWidth="6"/><path d="M15 0V20M0 10H30" stroke="#C8102E" strokeWidth="3.5"/></>,
+  de: <><rect width="30" height="20" fill="#FFCE00"/><rect width="30" height="13.34" fill="#DD0000"/><rect width="30" height="6.67" fill="#000"/></>,
+  fr: <><rect width="10" height="20" fill="#002395"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ED2939"/></>,
+  es: <><rect width="30" height="20" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/></>,
+  pt: <><rect width="30" height="20" fill="#FF0000"/><rect width="12" height="20" fill="#006600"/><circle cx="12" cy="10" r="3.5" fill="#FFCC00"/></>,
+};
 
-  // Desktop: .toolmenu e .lang-switch sono inline. Mobile (≤768px, via CSS):
-  // diventano tendine controllate da .menu-open / .lang-open sulla topbar;
-  // hamburger e bandiera-trigger compaiono solo lì.
-  const cls = 'topbar' + (menuOpen ? ' menu-open' : '') + (langOpen ? ' lang-open' : '');
+function Lingue() {
+  const { lang, setLang } = useLang();
+  return (
+    <div className="lang-switch" role="group" aria-label="Lingua">
+      {LANGS.map((l) => (
+        <button key={l.code} type="button" className={'lang' + (l.code === lang ? ' active' : '')}
+          aria-label={l.label} aria-pressed={l.code === lang} onClick={() => setLang(l.code)}>
+          <svg viewBox="0 0 30 20" aria-hidden="true" focusable="false">{BANDIERE[l.code]}</svg>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export default function ToolNav({ active, tag }) {
+  const { t, lang } = useLang();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const lingue = useRef(null);
+
+  // Come su lucarimediotti.com: il pannello lingue si chiude con un clic fuori o con Esc.
+  useEffect(() => {
+    const chiudi = (e) => {
+      const d = lingue.current;
+      if (!d.open) return;
+      if (e.type === 'click' ? !d.contains(e.target) : e.key === 'Escape') {
+        d.open = false;
+        if (e.type === 'keydown') d.querySelector('summary').focus();
+      }
+    };
+    document.addEventListener('click', chiudi);
+    document.addEventListener('keydown', chiudi);
+    return () => { document.removeEventListener('click', chiudi); document.removeEventListener('keydown', chiudi); };
+  }, []);
+
+  // Desktop: voci in linea e sigla della lingua. Mobile (≤900px, via CSS): un solo pannello,
+  // aperto da .menu-open, con le voci e in fondo le bandiere.
+  const cls = 'topbar' + (menuOpen ? ' menu-open' : '');
 
   return (
     <header className={cls + ' scura'}>
       <div className="bar-in">
         <a className="brand" href={langPath(lang, '/')} style={{ textDecoration: 'none' }}>
-          <span className="dot" />Beacon{tag && <span className="tag">{t(tag)}</span>}
+          <Marchio />Beacon{tag && <span className="tag">{t(tag)}</span>}
         </a>
 
         <nav className="toolmenu" aria-label={t('Strumenti Beacon')}>
@@ -38,30 +76,18 @@ export default function ToolNav({ active, tag }) {
                aria-current={tool.key === active ? 'page' : undefined}
                onClick={() => setMenuOpen(false)}>{t(tool.label)}</a>
           ))}
+          <Lingue />
         </nav>
 
-        <div className="lang-switch" role="group" aria-label="Lingua">
-          {LANGS.map((l) => (
-            <button key={l.code} type="button"
-              className={'lang' + (l.code === lang ? ' active' : '')}
-              aria-label={l.label} aria-pressed={l.code === lang}
-              onClick={() => { setLang(l.code); setLangOpen(false); }}>
-              <span className={`fi fi-${l.iso} lang-flag`} aria-hidden="true"></span><span className="lang-name">{l.label}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* Solo mobile: bandiera della lingua attiva → apre la tendina lingue. */}
-        <button className="lang-trigger" type="button"
-          aria-label="Lingua" aria-expanded={langOpen}
-          onClick={() => { setLangOpen((o) => !o); setMenuOpen(false); }}>
-          <span className={`fi fi-${activeLang.iso} lang-flag`} aria-hidden="true"></span>
-        </button>
+        <details className="lingue" ref={lingue}>
+          <summary aria-label={`Lingua: ${lang.toUpperCase()}`}><span className="sigla">{lang.toUpperCase()}</span></summary>
+          <Lingue />
+        </details>
 
         {/* Solo mobile: hamburger → X, apre la tendina voci. */}
         <button className={'burger' + (menuOpen ? ' open' : '')} type="button"
           aria-label="Menu" aria-expanded={menuOpen}
-          onClick={() => { setMenuOpen((o) => !o); setLangOpen(false); }}>
+          onClick={() => setMenuOpen((o) => !o)}>
           <span /><span /><span />
         </button>
       </div>

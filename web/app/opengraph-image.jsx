@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
+import Marchio from './marchio';
 
 export const runtime = 'nodejs';           // l'host è Passenger/Node, non edge
 export const alt = 'Beacon — le AI leggono il tuo sito?';
@@ -29,10 +30,8 @@ export default function Image() {
         <img src={FARO} width={640} height={640} style={{ position: 'absolute', top: -5, right: -100 }} />
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 34 }}>
-          <div style={{ width: 30, height: 30, backgroundColor: ROSSO, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <div style={{ width: 13, height: 13, borderRadius: 13, backgroundColor: '#fff', display: 'flex' }} />
-          </div>
-          <div style={{ fontSize: 40, color: INK, letterSpacing: -1 }}>Beacon</div>
+          <Marchio altezza={52} rosso={ROSSO} lettera={INK} />
+          <div style={{ fontSize: 46, color: INK, letterSpacing: -1 }}>Beacon</div>
         </div>
 
         <div style={{ fontSize: 76, color: INK, lineHeight: 1.02, letterSpacing: -3, maxWidth: 620, flexShrink: 0 }}>
