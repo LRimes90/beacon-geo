@@ -25,7 +25,7 @@ export default function ToolNav({ active, tag }) {
   const cls = 'topbar' + (menuOpen ? ' menu-open' : '') + (langOpen ? ' lang-open' : '');
 
   return (
-    <header className={cls}>
+    <header className={cls + ' scura'}>
       <div className="bar-in">
         <a className="brand" href={langPath(lang, '/')} style={{ textDecoration: 'none' }}>
           <span className="dot" />Beacon{tag && <span className="tag">{t(tag)}</span>}

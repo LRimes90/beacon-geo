@@ -1,6 +1,9 @@
 'use client';
 import { useState, useEffect } from 'react';
 import ToolNav from '../nav';
+import Eroe from '../eroe';
+import oggetto from '../img/matita.webp';
+import oggettoM from '../img/matita-m.webp';
 import { useLang, Rich } from '../i18n';
 
 // Cookie policy di Beacon, nelle 6 lingue dell'interfaccia, con la stessa struttura in 10
@@ -56,7 +59,8 @@ export default function CookiePolicy() {
     <>
       <ToolNav tag="Cookie" />
 
-      <main className="wrap">
+      <main>
+        <Eroe img={oggetto} piccola={oggettoM} nome="matita">
         <header className="hero">
           <a className="back-home" href="https://lucarimediotti.com">&larr; {t('Torna a lucarimediotti.com')}</a>
           <div className="kicker">{t('Cookie policy · aggiornata il 14 dicembre 2026')}</div>
@@ -64,6 +68,9 @@ export default function CookiePolicy() {
           <p className="lede">{t('Si applica ai cittadini e ai residenti permanenti legali dello Spazio Economico Europeo e della Svizzera, come la cookie policy di lucarimediotti.com.')}</p>
         </header>
 
+        </Eroe>
+
+        <div className="chiara taglio"><div className="wrap">
         <section className="policy">
           <h2>{t('1. Introduzione')}</h2>
           <p>{t('Beacon, lo strumento gratuito di Luca Rimediotti su beacon.lucarimediotti.com (di seguito: «Beacon»), utilizza i cookie e altre tecnologie correlate (per comodità, tutte le tecnologie sono chiamate «cookie»). Alcuni cookie vengono inseriti da terze parti che abbiamo ingaggiato. Qui sotto ti spieghiamo quali sono e a cosa servono.')}</p>
@@ -150,6 +157,7 @@ export default function CookiePolicy() {
             {mail && <>{t('Email')}: <a href={'mailto:' + mail}>{mail}</a></>}
           </address>
         </section>
+        </div></div>
       </main>
     </>
   );

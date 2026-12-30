@@ -216,7 +216,7 @@ export default function RootLayout({ children }) {
         {/* Footer fuori da LangProvider di proposito: contiene solo nomi propri e
             percorsi di file, quindi non ha nulla da tradurre e resta un Server Component.
             Unica eccezione la cookie policy: etichetta da COOKIE_LABEL, lingua da ctx(). */}
-        <footer className="site-foot">
+        <footer className="site-foot scura">
           <p>Beacon · <a href="https://github.com/LRimes90/beacon-geo">GitHub</a> · MIT ·{' '}
             <a href="https://lucarimediotti.com/">Luca Rimediotti</a></p>
           <p><a href="/llms.txt">llms.txt</a> · <a href="/skill.md">skill.md</a> ·{' '}

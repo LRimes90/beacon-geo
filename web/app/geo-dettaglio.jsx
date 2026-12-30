@@ -22,8 +22,8 @@ export function CategoriaGeo({ k, cat }) {
   return (
     <div className="cat">
       <div className="top"><span className="lab">{t(LABELS[k])}</span><span className="val" style={{ color: s == null ? 'var(--faint)' : col(s) }}>{s == null ? '—' : s}</span></div>
-      <div className="bar" style={{ height: 7 }}>{s != null && <i style={{ width: s + '%', background: col(s) }} />}</div>
-      <div style={{ fontSize: 12, color: 'var(--faint)', marginTop: 6 }}>{rigaCategoria(cat.checks || [], t)}</div>
+      <div className="bar">{s != null && <i style={{ width: s + '%', background: col(s) }} />}</div>
+      <div style={{ fontSize: 15, color: 'var(--faint)', marginTop: 6 }}>{rigaCategoria(cat.checks || [], t)}</div>
     </div>
   );
 }
@@ -34,7 +34,7 @@ export function DaSistemare({ fixes, max = 3 }) {
   if (!fixes.length) return null;
   return (
     <div style={{ borderTop: '1px solid var(--card-line)', marginTop: 14, paddingTop: 10 }}>
-      <div style={{ font: '600 11px var(--mono)', textTransform: 'uppercase', letterSpacing: '.08em', color: 'var(--warn)' }}>{t('Da sistemare')}</div>
+      <div style={{ font: '560 18px/1.3 var(--serif)', color: 'var(--warn)' }}>{t('Da sistemare')}</div>
       <ul style={{ marginTop: 8 }}>{fixes.slice(0, max).map((f, i) => <li key={i}>→ {f}</li>)}</ul>
     </div>
   );

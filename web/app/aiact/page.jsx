@@ -1,6 +1,9 @@
 'use client';
 import { useState } from 'react';
 import ToolNav from '../nav';
+import Eroe, { Esito } from '../eroe';
+import oggetto from '../img/campana.webp';
+import oggettoM from '../img/campana-m.webp';
 import Turnstile from '../turnstile';
 import { useLang, Rich } from '../i18n';
 import { QUESTION_TEXT, REQUIRED } from './questions.mjs';
@@ -86,7 +89,8 @@ export default function AiAct() {
     <>
       <ToolNav active="aiact" tag="AI Act" />
 
-      <main className="wrap">
+      <main>
+        <Eroe img={oggetto} piccola={oggettoM} nome="campana">
         <header className="hero">
           <a className="back-home" href="https://lucarimediotti.com">&larr; {t('Torna a lucarimediotti.com')}</a>
           <div className="kicker">{t('AI Act · Reg. (UE) 2024/1689 · applicabile dal 2 agosto 2026')}</div>
@@ -97,6 +101,9 @@ export default function AiAct() {
           <p className="opt"><a href="#verifica">{t('Vai alla verifica ↓')}</a></p>
         </header>
 
+        </Eroe>
+
+        <div className="chiara taglio"><div className="wrap">
         <section className="explain">
           {INTRO.map((b) => (
             <div key={b.h}>
@@ -106,6 +113,9 @@ export default function AiAct() {
           ))}
         </section>
 
+        </div></div>
+
+        <div className="scura taglio"><div className="wrap">
         <form id="verifica" onSubmit={run}>
           <input type="text" placeholder={t('iltuosito.ch (facoltativo)')} value={url} onChange={(e) => setUrl(e.target.value)} aria-label={t('Indirizzo del sito da analizzare (facoltativo)')} />
           <button type="submit" className="go" disabled={loading || !ready}>{loading ? t('Valuto…') : t('Valuta →')}</button>
@@ -166,8 +176,10 @@ export default function AiAct() {
 
         {err && <p className="err">⚠ {err}</p>}
 
+        </div></div>
+
         {av && (
-          <section className="result">
+          <div className="chiara taglio"><div className="wrap"><Esito>
             <header className="rhead">
               <div className="vmark" style={{ color: SCOPE_COLOR[av.verdict.headline] || 'var(--beam)' }}>
                 {av.verdict.blocking ? '✕' : av.verdict.headline === 'out' ? '✓' : '◆'}
@@ -195,7 +207,7 @@ export default function AiAct() {
             <section className="rights" style={{ marginTop: 18 }}>
               <div className="rt">{t('Obblighi da presidiare')} <span className="info">— {av.obligations.length === 0 ? t('nessuno rilevato dalle risposte') : av.due.length === 0 ? t('nessuno già esigibile') : av.due.length + ' ' + t('già in vigore')}</span></div>
               {av.obligations.length === 0
-                ? <p style={{ marginTop: 12, color: 'var(--muted)', fontSize: 14 }}>{t('Nessun obbligo dell’AI Act emerge dalle risposte. Restano gli obblighi di protezione dei dati se tratti dati personali.')}</p>
+                ? <p style={{ marginTop: 12, color: 'var(--muted)', fontSize: 15 }}>{t('Nessun obbligo dell’AI Act emerge dalle risposte. Restano gli obblighi di protezione dei dati se tratti dati personali.')}</p>
                 : <ul className="oblist">
                     {av.obligations.map((o) => (
                       <li key={o.id}>
@@ -256,7 +268,7 @@ export default function AiAct() {
             </section>
 
             <p className="disclaim">{av.disclaimer}</p>
-          </section>
+          </Esito></div></div>
         )}
       </main>
     </>

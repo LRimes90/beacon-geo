@@ -1,6 +1,9 @@
 'use client';
 import { useState } from 'react';
 import ToolNav from '../nav';
+import Eroe, { Esito } from '../eroe';
+import oggetto from '../img/lente.webp';
+import oggettoM from '../img/lente-m.webp';
 import Turnstile from '../turnstile';
 import { useLang, Rich } from '../i18n';
 
@@ -59,7 +62,8 @@ export default function A11y() {
     <>
       <ToolNav active="a11y" tag="a11y" />
 
-      <main className="wrap">
+      <main>
+        <Eroe img={oggetto} piccola={oggettoM} nome="lente">
         <header className="hero">
                     <a className="back-home" href="https://lucarimediotti.com">&larr; {t('Torna a lucarimediotti.com')}</a>
           <div className="kicker">{t('Accessibilità · WCAG 2.2 · European Accessibility Act')}</div>
@@ -67,13 +71,16 @@ export default function A11y() {
           <p className="lede">{t("Controlli statici a colpo sicuro sull'HTML servito — quelli che si possono verificare in automatico senza margine d'errore.")}</p>
         </header>
 
-        <form onSubmit={run}>
+        <form onSubmit={run} aria-busy={loading}>
           <input type="text" placeholder={t('iltuosito.it')} value={url} onChange={(e) => setUrl(e.target.value)} aria-label={t('Indirizzo del sito da analizzare')} />
           <button type="submit" className="go" disabled={loading || !url}>{loading ? t('Analizzo…') : t('Controlla →')}</button>
         </form>
         <label className="opt"><input type="checkbox" checked={deep} onChange={(e) => setDeep(e.target.checked)} /> {t('Analisi approfondita con axe-core (pagina renderizzata: contrasto reale, ARIA, dimensione dei target)')}</label>
         <Turnstile onToken={setTk} />
 
+        </Eroe>
+
+        <div className="chiara taglio"><div className="wrap">
         <aside className="notice">
           <div>
             <strong>{t('Non è un audit di conformità.')}</strong> {t('Anche con axe-core i test automatici trovano poco più della metà dei problemi reali: il 57% in uno studio su oltre 2.000 audit')} (<a href="https://www.deque.com/blog/automated-testing-study-identifies-57-percent-of-digital-accessibility-issues/" target="_blank" rel="noopener" style={{ color: 'inherit', textDecoration: 'underline', textUnderlineOffset: 3 }}>Deque, 2021</a>). {t('Da verificare a mano:')}
@@ -90,9 +97,9 @@ export default function A11y() {
         {err && <p className="err">⚠ {err}</p>}
 
         {a && (
-          <section className="result">
+          <Esito>
             <header className="rhead">
-              <div style={{ fontFamily: 'var(--serif)', fontWeight: 700, fontSize: 44, color: color(a.score) }}>{a.score}<span style={{ fontSize: 18, color: 'var(--muted)' }}>/100</span></div>
+              <div style={{ fontFamily: 'var(--serif)', fontWeight: 560, letterSpacing: '-.05em', lineHeight: 1, fontSize: 'clamp(64px, 8vw, 120px)', color: color(a.score) }}>{a.score}<span style={{ fontSize: 18, letterSpacing: 0, color: 'var(--muted)' }}>/100</span></div>
               <div className="rmeta">
                 <div className="host">{res.url}</div>
                 <div className="sub">{t('controlli statici superati (i "info" non contano nel punteggio)')}</div>
@@ -113,7 +120,7 @@ export default function A11y() {
               <section className="rights" style={{ marginTop: 18 }}>
                 <div className="rt">axe-core · WCAG 2.2 A/AA <span className="info">— {res.axe.counts.violations} {t('violazioni')} · {res.axe.counts.passes} {t('passati')} · {res.axe.counts.incomplete} {t('da verificare a mano')}</span></div>
                 {res.axe.findings.length === 0
-                  ? <p style={{ marginTop: 12, color: 'var(--good)', fontSize: 14 }}>✓ {t('Nessuna violazione automatica rilevata da axe-core.')}</p>
+                  ? <p style={{ marginTop: 12, color: 'var(--good)', fontSize: 15 }}>✓ {t('Nessuna violazione automatica rilevata da axe-core.')}</p>
                   : <ul className="axelist">
                       {res.axe.findings.map((f, i) => (
                         <li key={i}>
@@ -148,17 +155,19 @@ export default function A11y() {
                 <ul>{fixes.map((f, i) => <li key={i}>{f}</li>)}</ul>
               </section>
             )}
-          </section>
+          </Esito>
         )}
 
-        <section className="features" style={{ marginTop: 56 }}>
+        </div></div>
+
+        <section className="scura taglio"><div className="wrap">
           <div className="kicker">{t('Overlay diagnostico')}</div>
           <p className="fintro">{t('Trascina il pulsante nella barra dei preferiti, poi cliccalo su qualsiasi pagina: evidenzia immagini senza')} <code>alt</code>, {t('campi senza etichetta e la lingua mancante, direttamente sul sito.')} <strong>{t('È diagnostico — mostra i problemi, non li corregge')}</strong> {t('(nessun widget che patcha il DOM).')}</p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
             <a className="dl" href={BOOKMARKLET} onClick={(e) => e.preventDefault()} draggable="true" style={{ cursor: 'grab' }}>🔦 Beacon overlay</a>
             <button type="button" className="dl" onClick={copyBookmarklet}>{copied ? '✓ ' + t('Copiato') : t('Copia il codice')}</button>
           </div>
-        </section>
+        </div></section>
       </main>
     </>
   );
