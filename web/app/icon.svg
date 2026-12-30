@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Beacon">
   <!-- stesso disegno di marchio.jsx, su fondo notte -->
   <rect width="512" height="512" rx="72" fill="#151412"/>
-  <g transform="translate(73 55)">
-    <path fill="#d8121d" d="M0 0H84V402H0Z"/>
-    <path fill="#f4efe5" d="M103 0H258Q310 4 336 55V128Q330 172 294 197Q346 216 366 264V336Q342 398 288 402H103V335H262Q278 329 284 314V268Q276 244 250 234H103V167H232Q248 161 254 146V92Q245 74 225 67H103Z"/>
-    <path fill="#ffcf6b" d="M103 86H218Q231 91 235 101V137Q231 145 222 148H103Z"/>
+  <g transform="translate(106 55)">
+    <path fill="#d8121d" d="M150 0L216 62H84ZM94 218H206L213 270H87ZM76 346H224L232 402H68Z"/>
+    <path fill="#ffcf6b" d="M100 80H200V146H100ZM222 88L372 44V182L222 138ZM78 88L-72 44V182L78 138Z"/>
+    <path fill="#f4efe5" d="M78 164H222V200H78ZM85 286H215L222 330H78Z"/>
   </g>
 </svg>

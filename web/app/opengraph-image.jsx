@@ -30,7 +30,7 @@ export default function Image() {
         <img src={FARO} width={640} height={640} style={{ position: 'absolute', top: -5, right: -100 }} />
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 34 }}>
-          <Marchio altezza={52} rosso={ROSSO} lettera={INK} />
+          <Marchio altezza={52} rosso={ROSSO} chiaro={INK} />
           <div style={{ fontSize: 46, color: INK, letterSpacing: -1 }}>Beacon</div>
         </div>
 

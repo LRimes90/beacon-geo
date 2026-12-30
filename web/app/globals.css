@@ -9,6 +9,7 @@
 
 :root{
   --notte:#151412; --carta:#f4efe5; --rosso:#d8121d; --rosso-scuro:#b00c16; --luce:#ffcf6b;
+  --luna:linear-gradient(155deg,#fffaf0,#f0e6d3 58%,#e2d6bf); /* la luce del disco: anche le sezioni chiare */
   --serif:'Host Grotesk',system-ui,sans-serif; /* titoli e numeri: il nome resta perché è usato negli stili inline */
   --corsivo:Literata,Georgia,serif;
   --mono:'DM Mono',ui-monospace,Menlo,Consolas,monospace;
@@ -21,9 +22,9 @@
   --beam:#ffcf6b; --accent:#ff7a75; --good:#5fd39a; --warn:#f0b94f; --mid:#f59f63; --crit:#ff7a75;
 }
 .chiara{
-  --bg:var(--carta); --ink:#14141a; --muted:#4b4740; --faint:#665f54;
+  --bg:var(--carta); --ink:#14141a; --muted:#4b4740; --faint:#5f584e;
   --card:#fffdf8; --card-line:rgba(20,20,26,.2);
-  --beam:#7d5200; --accent:#c0101a; --good:#17663d; --warn:#7d5200; --mid:#9a4206; --crit:#c0101a;
+  --beam:#7d5200; --accent:#b00f18; --good:#17663d; --warn:#7d5200; --mid:#9a4206; --crit:#b00f18;
 }
 .scura,.chiara{background:var(--bg);color:var(--ink)}
 *{box-sizing:border-box}
@@ -89,7 +90,7 @@ h1 .hl{font-family:var(--corsivo); font-style:italic; font-weight:500; letter-sp
 .eroe:not(.faro) h1{font-size:clamp(42px,min(5.4vw,11svh),104px)}
 .lede{color:var(--muted); font-size:clamp(17px,1.35vw,21px); line-height:1.5; max-width:34em; margin:0}
 .simbolo{position:relative; aspect-ratio:1; min-height:0; width:min(100%,78svh); justify-self:center; display:grid; grid-template:100%/100%; place-items:center; z-index:1}
-.disco{position:absolute; inset:7%; border-radius:50%; background:linear-gradient(155deg,#fffaf0,#f0e6d3 58%,#e2d6bf);
+.disco{position:absolute; inset:7%; border-radius:50%; background:var(--luna);
   box-shadow:0 0 14vw rgba(240,230,211,.13)}
 .simbolo img{position:relative; width:112%; max-width:none; height:auto; z-index:2; filter:drop-shadow(-10px 30px 26px rgba(30,8,2,.42))}
 .faro .simbolo img{width:122%}
@@ -108,6 +109,10 @@ h1 .hl{font-family:var(--corsivo); font-style:italic; font-weight:500; letter-sp
 .taglio{position:relative}
 .taglio::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:clamp(30px,7vw,120px);background:inherit;
   clip-path:polygon(0 100%,100% 0,100% 100%);transform:scaleY(.6);transform-origin:bottom;z-index:2;pointer-events:none}
+/* Sezione chiara: un solo strato dal bordo diagonale al fondo, così la sfumatura non ha cuciture */
+.chiara.taglio{--h:clamp(30px,7vw,120px);background:none;z-index:2}
+.chiara.taglio::before{top:calc(1px - var(--h));bottom:0;height:auto;background:var(--luna);transform:none;z-index:-1;
+  clip-path:polygon(0 var(--h),100% calc(var(--h)*.4),100% 100%,0 100%)}
 .wrap{padding:clamp(60px,7vw,120px) var(--lato) clamp(90px,11vw,180px)}
 
 form{display:flex; gap:12px; margin:clamp(22px,3.4svh,38px) 0 12px; flex-wrap:wrap; max-width:680px}
@@ -362,6 +367,8 @@ svg.faro .lume{fill:var(--luce);animation:pulse 1.6s ease-in-out infinite}
   .testo>:is(h1,.hero){animation:entra .9s var(--molla) both}
   @supports (animation-timeline:view()){
     .taglio::before{animation:distendi linear both;animation-timeline:view();animation-range:entry 0% cover 55%}
+    .chiara.taglio{view-timeline:--sezione}
+    .chiara.taglio::before{animation-name:distendi-chiara;animation-timeline:--sezione;animation-range:entry 0% entry 100%}
     .specrow{animation:sale linear both;animation-timeline:view();animation-range:entry 10% entry 90%}
   }
 }
@@ -371,6 +378,7 @@ svg.faro .lume{fill:var(--luce);animation:pulse 1.6s ease-in-out infinite}
 @keyframes accende{from{opacity:0}}
 @keyframes giro{to{transform:rotateY(360deg)}}
 @keyframes distendi{from{transform:scaleY(1)}to{transform:scaleY(.3)}}
+@keyframes distendi-chiara{from{clip-path:polygon(0 var(--h),100% 0,100% 100%,0 100%)}to{clip-path:polygon(0 var(--h),100% calc(var(--h)*.7),100% 100%,0 100%)}}
 @keyframes sale{from{transform:translateY(40px)}}
 @media (prefers-reduced-motion:reduce){
   .result,.attesa,svg.faro .fascio,svg.faro .lume{animation:none} /* fermo: restano arco, secondi e testo */

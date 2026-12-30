@@ -1,12 +1,12 @@
-// Logo di Beacon: la B con l'asta rossa e le curve del monogramma LR, e la lanterna accesa.
+// Logo di Beacon: il faro con la lanterna accesa e i due fasci di luce.
 // Un solo disegno per barra, piè di pagina e anteprima social; app/icon.svg ne è la copia statica.
 // Colori passati dalle props perché satori (opengraph-image) non legge le variabili CSS.
-export default function Marchio({ altezza = 32, rosso = '#d8121d', luce = '#ffcf6b', lettera = 'currentColor' }) {
+export default function Marchio({ altezza = 32, rosso = '#d8121d', luce = '#ffcf6b', chiaro = 'currentColor' }) {
   return (
-    <svg viewBox="0 0 366 402" width={Math.round(altezza * 366 / 402)} height={altezza} aria-hidden="true">
-      <path fill={rosso} d="M0 0H84V402H0Z" />
-      <path fill={lettera} d="M103 0H258Q310 4 336 55V128Q330 172 294 197Q346 216 366 264V336Q342 398 288 402H103V335H262Q278 329 284 314V268Q276 244 250 234H103V167H232Q248 161 254 146V92Q245 74 225 67H103Z" />
-      <path fill={luce} d="M103 86H218Q231 91 235 101V137Q231 145 222 148H103Z" />
+    <svg viewBox="-72 0 444 402" width={Math.round(altezza * 444 / 402)} height={altezza} aria-hidden="true">
+      <path fill={rosso} d="M150 0L216 62H84ZM94 218H206L213 270H87ZM76 346H224L232 402H68Z" />
+      <path fill={luce} d="M100 80H200V146H100ZM222 88L372 44V182L222 138ZM78 88L-72 44V182L78 138Z" />
+      <path fill={chiaro} d="M78 164H222V200H78ZM85 286H215L222 330H78Z" />
     </svg>
   );
 }
